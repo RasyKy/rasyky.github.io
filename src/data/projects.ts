@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     slug: 'student-opportunity-finder',
     title: 'Student Opportunity Finder',
-    description: 'Collects student opportunities from Telegram, filtered and translated to Khmer by AI.',
+    description: 'Pulls student opportunities from Telegram; AI reads flyers, filters, tags and translates them to Khmer.',
     tags: ['Next.js', 'React Native', 'Supabase', 'Python', 'Gemini API'],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/Student-Opportunity-Finder' }],
   },
