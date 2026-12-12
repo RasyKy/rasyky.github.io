@@ -17,7 +17,6 @@
           <path class="ear-in l" d="M25.5 16 L25.5 6.5 L33.5 11z" />
           <path class="ear-in r" d="M54.5 16 L54.5 6.5 L46.5 11z" />
           <ellipse class="face" cx="40" cy="26" rx="19" ry="16" />
-          <path class="husky-mask" d="M21.5 27 C23 38 31 42.5 40 42.5 C49 42.5 57 38 58.5 27 C53 31.5 47 33 40 33 C33 33 27 31.5 21.5 27z M31 17.5 a2 1.4 0 1 0 0.1 0z M49 17.5 a2 1.4 0 1 0 0.1 0z" />
           <path class="blaze" d="M40 11 C36.5 17 35.5 23 36.5 30 L43.5 30 C44.5 23 43.5 17 40 11z" />
           <path class="wrinkle" d="M35 15.5 q5 -2.5 10 0 M36.5 18.5 q3.5 -1.8 7 0" />
           <g class="pug-ears"><path d="M22.5 12.5 C19.5 14.5 18.8 19.5 21.8 22.5 C24 19 27 16.2 30.5 14.2z" /><path d="M57.5 12.5 C60.5 14.5 61.2 19.5 58.2 22.5 C56 19 53 16.2 49.5 14.2z" /></g>
@@ -174,7 +173,7 @@
   .open { fill: #5a2230; opacity: 0; }
   .tongue { fill: #e8738a; opacity: 0; }
   .phones { display: none; }
-  .husky-mask, .wrinkle, .pug-ears, .iris, .fg { display: none; }
+  .wrinkle, .pug-ears, .iris, .fg { display: none; }
   /* pug: fawn, black mask, small folded black ears, forehead wrinkles */
   .dog.pug .ear, .dog.pug .ear-in, .dog.pug .blaze { display: none; }
   .dog.pug .pug-ears, .dog.pug .wrinkle, .dog.pug .fg { display: block; }
@@ -184,11 +183,12 @@
   .dog.pug .mouth { stroke: #9a887c; }
   .dog.pug .shut path { stroke: #3a302b; }
   .wrinkle { fill: none; stroke: #b8956a; stroke-width: 1.2; stroke-linecap: round; }
-  /* husky: grey with a white mask, blue eyes, upright ears */
-  .dog.husky .face, .dog.husky .ear { fill: #7d8794; }
-  .dog.husky .ear-in { fill: #ece6e6; }
-  .dog.husky .husky-mask, .dog.husky .iris, .dog.husky .fg { display: block; }
-  .dog.husky .husky-mask, .dog.husky .blaze, .dog.husky .muzzle, .dog.husky .paw rect { fill: #f2f4f7; }
+  /* husky: all white with blue eyes. A soft grey outline and a brighter muzzle keep it readable on the light theme */
+  .dog.husky .face, .dog.husky .ear, .dog.husky .paw rect { fill: #eef0f4; stroke: #c3c9d2; stroke-width: 1.1; }
+  .dog.husky .ear-in { fill: #f2d2d4; }
+  .dog.husky .muzzle { fill: #ffffff; }
+  .dog.husky .blaze { display: none; }
+  .dog.husky .iris, .dog.husky .fg { display: block; }
   .dog.husky .nose { fill: #1f2329; }
   .iris circle { fill: #2f6fad; }
   .band { fill: none; stroke: #4b5563; stroke-width: 3; stroke-linecap: round; }
