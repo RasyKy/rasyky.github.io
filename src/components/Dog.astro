@@ -1,6 +1,6 @@
 ---
-// A small corgi that peeks over the top edge of a few sections (education,
-// projects, certificates and the awards dropdown). How far it has risen follows
+// A small dog that peeks over the top edge of three sections: a corgi on education,
+// a pug in headphones on projects and a beagle on the awards dropdown. How far it has risen follows
 // the scroll position: it comes up as a section slides into view and ducks as
 // the section leaves. Click a dog and it barks (a speech bubble, no sound). It never moves around the page.
 ---
@@ -25,7 +25,7 @@
           <path class="tongue" d="M37 36 q3 8 6 0z" />
           <ellipse class="nose" cx="40" cy="29.6" rx="3.7" ry="2.7" />
           <path class="mouth" d="M40 32.2 v2.4 M40 34.6 q-3.6 2.8 -6.6 0 M40 34.6 q3.6 2.8 6.6 0" />
-          <g class="eyes"><circle class="eye" cx="30.5" cy="23" r="2.3" /><circle class="eye" cx="49.5" cy="23" r="2.3" /><g class="iris"><circle cx="30.5" cy="23" r="2.3" /><circle cx="49.5" cy="23" r="2.3" /></g><circle class="glint fg" cx="31.3" cy="22.1" r="0.7" /><circle class="glint fg" cx="50.3" cy="22.1" r="0.7" /></g>
+          <g class="eyes"><circle class="eye" cx="30.5" cy="23" r="2.3" /><circle class="eye" cx="49.5" cy="23" r="2.3" /><circle class="glint fg" cx="31.3" cy="22.1" r="0.7" /><circle class="glint fg" cx="50.3" cy="22.1" r="0.7" /></g>
           <g class="shut"><path d="M27.8 23.4 q2.7 2.6 5.4 0" /><path d="M46.8 23.4 q2.7 2.6 5.4 0" /></g>
           <g class="phones"><path class="band" d="M21.5 24 C19 4.5 61 4.5 58.5 24" /><rect class="cup" x="15.5" y="19" width="9" height="14" rx="3.8" /><rect class="cup" x="55.5" y="19" width="9" height="14" rx="3.8" /></g>
         </g>
@@ -173,7 +173,7 @@
   .open { fill: #5a2230; opacity: 0; }
   .tongue { fill: #e8738a; opacity: 0; }
   .phones { display: none; }
-  .wrinkle, .pug-ears, .iris, .fg { display: none; }
+  .wrinkle, .pug-ears, .fg { display: none; }
   /* pug: fawn, black mask, small folded black ears, forehead wrinkles */
   .dog.pug .ear, .dog.pug .ear-in, .dog.pug .blaze { display: none; }
   .dog.pug .pug-ears, .dog.pug .wrinkle, .dog.pug .fg { display: block; }
@@ -183,14 +183,6 @@
   .dog.pug .mouth { stroke: #9a887c; }
   .dog.pug .shut path { stroke: #3a302b; }
   .wrinkle { fill: none; stroke: #b8956a; stroke-width: 1.2; stroke-linecap: round; }
-  /* husky: all white with blue eyes. A soft grey outline and a brighter muzzle keep it readable on the light theme */
-  .dog.husky .face, .dog.husky .ear, .dog.husky .paw rect { fill: #eef0f4; stroke: #c3c9d2; stroke-width: 1.1; }
-  .dog.husky .ear-in { fill: #f2d2d4; }
-  .dog.husky .muzzle { fill: #ffffff; }
-  .dog.husky .blaze { display: none; }
-  .dog.husky .iris, .dog.husky .fg { display: block; }
-  .dog.husky .nose { fill: #1f2329; }
-  .iris circle { fill: #2f6fad; }
   .band { fill: none; stroke: #525252; stroke-width: 3; stroke-linecap: round; }
   .cup { fill: #737373; stroke: #404040; stroke-width: 1.2; }
 
@@ -482,9 +474,8 @@
   const sel = (s: string) => document.querySelector(s);
   const eduList = sel('section[aria-labelledby="education"] ul');
   const projectGrid = sel('section[aria-labelledby="projects"] .grid');
-  const certList = sel('section[aria-labelledby="certificates"] ul');
 
-  if (tpl && sideTpl && readTpl && mainEl && more && eduList && projectGrid && certList) {
+  if (tpl && sideTpl && readTpl && mainEl && more && eduList && projectGrid) {
     const W = 80;
     const H = 44;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -519,18 +510,14 @@
     const stops: Stop[] = [
       make('edu', eduList, 'eat', false, readTpl, 140, 56),
       make('proj', projectGrid, 'type'),
-      make('cert', certList, 'rest'),
       more_,
     ];
 
-    // breeds: a pug with the headphones, a husky resting on the certificates
+    // breeds: the projects dog is a pug in headphones
     for (const s of stops) {
-      if (s.id === 'proj') { s.dog.classList.add('pug'); s.dog.setAttribute('aria-label', 'Pug wearing headphones. Press to make it bark.'); }
-      if (s.id === 'cert') {
-        // huskies howl and 'talk' rather than bark
-        s.dog.classList.add('husky');
-        s.dog.setAttribute('aria-label', 'Husky. Press to make it howl.');
-        s.dog.querySelector('.bubble')!.textContent = 'awoo!';
+      if (s.id === 'proj') {
+        s.dog.classList.add('pug');
+        s.dog.setAttribute('aria-label', 'Pug wearing headphones. Press to make it bark.');
       }
     }
 
