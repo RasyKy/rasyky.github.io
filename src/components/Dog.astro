@@ -360,15 +360,23 @@
   .side .ear.b { fill: #a96b30; animation: none; }
   .side .ear.f { fill: #b9783a; animation: none; }
   .side .head { transform-origin: 50px 32px; }
-  .side[data-pose='paw'] .head { transform: rotate(14deg); }
+  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 0.8s ease-in-out infinite alternate; }
   .side[data-pose='paw'] .eyes { transform: translateY(1.2px); animation: none; }
   .side[data-pose='bark'] .head { transform: rotate(-12deg); }
   .arm { position: absolute; left: 37.5px; top: 38px; width: 9px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
-  .side[data-pose='paw'] .arm { display: block; animation: reach 0.62s ease-in-out infinite; }
+  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: sway 0.8s linear infinite alternate; }
+  .side[data-pose='paw'] .leg::after { animation: flick 0.8s ease-in-out infinite alternate; }
   .leg { display: block; position: relative; width: 9px; height: 100%; border-radius: 4.5px 4.5px 0 0; background: #d9993f; }
-  .leg::after { content: ''; position: absolute; left: -2px; bottom: -4px; width: 13px; height: 11px; border-radius: 7px; background: #fff1d6; }
+  .leg::after { content: ''; position: absolute; left: -2px; bottom: -4px; width: 13px; height: 11px; border-radius: 7px; background: #fff1d6; transform-origin: 50% 20%; }
   @keyframes wag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
-  @keyframes reach { 0%, 100% { transform: translateY(-9px); } 45% { transform: translateY(0); } }
+  /* the leg swings from the shoulder like a pendulum, so the paw bats the arrow at the bottom of each swing */
+  @keyframes sway {
+    0% { transform: translateY(-3px) rotate(-17deg); animation-timing-function: ease-in; }
+    50% { transform: translateY(0) rotate(0deg); animation-timing-function: ease-out; }
+    100% { transform: translateY(-3px) rotate(17deg); }
+  }
+  @keyframes flick { 0% { transform: rotate(14deg); } 100% { transform: rotate(-14deg); } }
+  @keyframes watch { 0% { transform: rotate(11deg); } 100% { transform: rotate(17deg); } }
 
   @media print { .dog { display: none !important; } }
   @media (prefers-reduced-motion: reduce) {
@@ -443,7 +451,8 @@
           if (arrow) {
             const a = arrow.getBoundingClientRect();
             x = a.left + a.width / 2 - 42;
-            s.dog.style.setProperty('--reach', `${Math.max(14, Math.round(a.top - r.top - 5))}px`);
+            // the chevron is drawn from 9/24 of the icon's height, so aim at the visible stroke
+            s.dog.style.setProperty('--reach', `${Math.max(14, Math.round(a.top + a.height * 0.375 - r.top - 3))}px`);
           }
           x = Math.min(Math.max(8, x), innerWidth - W - 8);
         }
