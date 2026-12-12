@@ -233,4 +233,22 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
     </div>
   </footer>
   <Dog />
+  <script>
+    // The popups' images are lazy, so they only download once a popup opens. Start downloading them
+    // as soon as someone reaches for the "Read more" button (hover, keyboard focus, or touch-down on a
+    // phone) so they are usually already there when the popup appears.
+    const warmed = new WeakSet<Element>();
+    const warm = (btn: Element) => {
+      if (warmed.has(btn)) return;
+      warmed.add(btn);
+      const id = btn.getAttribute('popovertarget');
+      const popup = id ? document.getElementById(id) : null;
+      if (!popup) return;
+      for (const img of popup.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) img.loading = 'eager';
+    };
+    for (const btn of document.querySelectorAll('button[popovertarget]:not(.modal-close)')) {
+      btn.addEventListener('pointerenter', () => warm(btn), { passive: true });
+      btn.addEventListener('focus', () => warm(btn), { passive: true });
+    }
+  </script>
 </Layout>

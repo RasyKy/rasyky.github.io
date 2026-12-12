@@ -131,6 +131,8 @@
   }
   .dog:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 10px 10px 0 0; }
   .dog.out { visibility: hidden; }
+  /* a dog that is ducked out of sight does not need to animate: pausing saves the browser 22 animations of work every frame */
+  .dog.out, .dog.out *, .dog.out *::before, .dog.out *::after { animation-play-state: paused !important; }
   /* the window ends at the ledge, so the dog looks like it is behind the edge */
   .window { display: block; width: 80px; height: 44px; overflow: hidden; }
   /* how far the dog has risen is driven by the scroll position through --f */
