@@ -2,7 +2,7 @@
 // A small corgi that peeks over the top edge of a few sections (education,
 // projects, certificates and the awards dropdown). How far it has risen follows
 // the scroll position: it comes up as a section slides into view and ducks as
-// the section leaves. Click a dog to hear it bark. It never moves around the page.
+// the section leaves. Click a dog and it barks (a speech bubble, no sound). It never moves around the page.
 ---
 <template id="dog-tpl">
   <button class="dog out" type="button" aria-label="Dog. Press to make it bark." data-pose="peek">
@@ -17,13 +17,16 @@
           <path class="ear-in l" d="M25.5 16 L25.5 6.5 L33.5 11z" />
           <path class="ear-in r" d="M54.5 16 L54.5 6.5 L46.5 11z" />
           <ellipse class="face" cx="40" cy="26" rx="19" ry="16" />
+          <path class="husky-mask" d="M21.5 27 C23 38 31 42.5 40 42.5 C49 42.5 57 38 58.5 27 C53 31.5 47 33 40 33 C33 33 27 31.5 21.5 27z M31 17.5 a2 1.4 0 1 0 0.1 0z M49 17.5 a2 1.4 0 1 0 0.1 0z" />
           <path class="blaze" d="M40 11 C36.5 17 35.5 23 36.5 30 L43.5 30 C44.5 23 43.5 17 40 11z" />
+          <path class="wrinkle" d="M35 15.5 q5 -2.5 10 0 M36.5 18.5 q3.5 -1.8 7 0" />
+          <g class="pug-ears"><path d="M22.5 12.5 C19.5 14.5 18.8 19.5 21.8 22.5 C24 19 27 16.2 30.5 14.2z" /><path d="M57.5 12.5 C60.5 14.5 61.2 19.5 58.2 22.5 C56 19 53 16.2 49.5 14.2z" /></g>
           <ellipse class="muzzle" cx="40" cy="33" rx="10.5" ry="7.5" />
           <ellipse class="open" cx="40" cy="37" rx="5" ry="3.6" />
           <path class="tongue" d="M37 36 q3 8 6 0z" />
           <ellipse class="nose" cx="40" cy="29.6" rx="3.7" ry="2.7" />
           <path class="mouth" d="M40 32.2 v2.4 M40 34.6 q-3.6 2.8 -6.6 0 M40 34.6 q3.6 2.8 6.6 0" />
-          <g class="eyes"><circle class="eye" cx="30.5" cy="23" r="2.3" /><circle class="eye" cx="49.5" cy="23" r="2.3" /></g>
+          <g class="eyes"><circle class="eye" cx="30.5" cy="23" r="2.3" /><circle class="eye" cx="49.5" cy="23" r="2.3" /><g class="iris"><circle cx="30.5" cy="23" r="2.1" /><circle cx="49.5" cy="23" r="2.1" /><circle class="pupil" cx="30.5" cy="23" r="0.95" /><circle class="pupil" cx="49.5" cy="23" r="0.95" /></g><circle class="glint fg" cx="31.3" cy="22.1" r="0.7" /><circle class="glint fg" cx="50.3" cy="22.1" r="0.7" /></g>
           <g class="shut"><path d="M27.8 23.4 q2.7 2.6 5.4 0" /><path d="M46.8 23.4 q2.7 2.6 5.4 0" /></g>
           <g class="phones"><path class="band" d="M21.5 24 C19 4.5 61 4.5 58.5 24" /><rect class="cup" x="15.5" y="19" width="9" height="14" rx="3.8" /><rect class="cup" x="55.5" y="19" width="9" height="14" rx="3.8" /></g>
         </g>
@@ -101,24 +104,32 @@
 </template>
 
 <template id="dog-side-tpl">
-  <button class="dog side out" type="button" aria-label="Dog. Press to make it bark." data-pose="paw">
+  <button class="dog side out" type="button" aria-label="Beagle. Press to make it bark." data-pose="paw">
     <span class="bubble" aria-hidden="true">woof!</span>
     <span class="window">
-      <svg class="rig" viewBox="0 0 80 44" aria-hidden="true" focusable="false">
-        <g class="tail"><path d="M8 40 C5.5 39 4 37 4 34.5" /></g>
-        <path class="body" d="M7 44 C8 35 17 29 29 29 C39 29 45 35 49 44z" />
-        <g class="head">
-          <path class="ear b" d="M42 19 C39 12 40 6 44 2.5 C49 5.5 51 11 50.5 17z" />
-          <ellipse class="face" cx="54" cy="25" rx="13" ry="11" />
-          <path class="blaze" d="M57.5 15 C61.5 16 64.5 19.5 66 23.5 L61.5 25 C60.5 22 59 19.5 56.5 17.5z" />
-          <ellipse class="muzzle" cx="65.5" cy="29" rx="9.5" ry="6" />
-          <ellipse class="open" cx="68" cy="33" rx="4.5" ry="3" />
-          <path class="tongue" d="M65 32 q2.5 7 5 0z" />
-          <ellipse class="nose" cx="73.6" cy="27.2" rx="2.7" ry="2.3" />
-          <path class="mouth" d="M64 32.4 q5 2.4 10 -0.6" />
-          <g class="eyes"><circle class="eye" cx="59" cy="21.5" r="2.2" /><circle class="glint" cx="59.8" cy="20.7" r="0.7" /></g>
-          <path class="ear f" d="M48 16 C46 9 48 3.5 52.5 0.8 C57.5 4 59.5 10 58 15.5z" />
-          <path class="ear-in" d="M50.3 14.5 C49.5 10 50.8 6 52.6 3.8 C54.8 6.5 55.8 10 55.3 13.8z" />
+      <svg class="rig" viewBox="14 0 86 56" aria-hidden="true" focusable="false">
+        <g class="tail"><path d="M23 47 C17 43 15 36 17 28.5" /><path class="tip" d="M16.4 32 C16.3 30.8 16.5 29.6 17 28.5" /></g>
+        <path class="body" d="M22 56 C20 46 24 37 37 35 C46 33.5 54 33.5 62 36 C68 38 71 46 71 56z" />
+        <path class="saddle" d="M26 39 C32 35 45 33.5 57 35.2 C59 38.5 55 42 46 42.5 C37 43 30 42.5 26 39z" />
+        <ellipse class="haunch" cx="35" cy="47" rx="12" ry="9.5" />
+        <rect class="limb far" x="65" y="49.5" width="18" height="6" rx="3" />
+        <ellipse class="sock" cx="83" cy="52.5" rx="5" ry="3.3" />
+        <ellipse class="sock" cx="42" cy="54.2" rx="8" ry="2.8" />
+        <g class="neckg">
+          <path class="neck" d="M54 70 L54 60 C54 46 61 33 70 28 L84 35 C82 44 80 52 79 60 L77 70z" />
+          <path class="bib" d="M63 70 L64 60 C66 49 73 40 82 36 L84.5 38 C82.5 46 80.5 53 79.5 60 L77.5 70z" />
+          <g class="head">
+            <ellipse class="face" cx="77" cy="32.5" rx="10.5" ry="9" />
+            <path class="blaze" d="M80 25 C84 26 87 29 88.5 32 L84 33.5 C83 30.5 81 28 78.5 26.5z" />
+            <path class="cheek" d="M70 37 C72 43 79 45 85 42 L82 35z" />
+            <path class="muzzle" d="M80 33 C86 30 93 32 96.5 35.5 C97.5 39 93 42 86 42 C82 42 79 39 80 33z" />
+            <ellipse class="open" cx="89" cy="42" rx="5" ry="2.6" />
+            <path class="tongue" d="M86 41 q2.5 6.5 5 0z" />
+            <ellipse class="nose" cx="96" cy="35.6" rx="2.4" ry="2" />
+            <path class="mouth" d="M85 40.5 q5 2.2 10 -1.5" />
+            <g class="eyes"><circle class="eye" cx="81" cy="30" r="1.9" /><circle class="glint" cx="81.7" cy="29.3" r="0.6" /></g>
+            <path class="flop" d="M69.5 24.5 C63.5 26 61.5 34 63.5 42 C65 46.5 70 46.5 71.5 42 C73 36 74.5 30 74.5 25.5z" />
+          </g>
         </g>
       </svg>
     </span>
@@ -162,6 +173,24 @@
   .open { fill: #5a2230; opacity: 0; }
   .tongue { fill: #e8738a; opacity: 0; }
   .phones { display: none; }
+  .husky-mask, .wrinkle, .pug-ears, .iris, .fg { display: none; }
+  /* pug: fawn, black mask, small folded black ears, forehead wrinkles */
+  .dog.pug .ear, .dog.pug .ear-in, .dog.pug .blaze { display: none; }
+  .dog.pug .pug-ears, .dog.pug .wrinkle, .dog.pug .fg { display: block; }
+  .dog.pug .face, .dog.pug .paw rect { fill: #e3c08e; }
+  .dog.pug .muzzle, .pug-ears path { fill: #3a302b; }
+  .dog.pug .nose { fill: #120e0c; }
+  .dog.pug .mouth { stroke: #9a887c; }
+  .dog.pug .shut path { stroke: #3a302b; }
+  .wrinkle { fill: none; stroke: #b8956a; stroke-width: 1.2; stroke-linecap: round; }
+  /* husky: grey with a white mask, blue eyes, upright ears */
+  .dog.husky .face, .dog.husky .ear { fill: #7d8794; }
+  .dog.husky .ear-in { fill: #ece6e6; }
+  .dog.husky .husky-mask, .dog.husky .iris, .dog.husky .fg { display: block; }
+  .dog.husky .husky-mask, .dog.husky .blaze, .dog.husky .muzzle, .dog.husky .paw rect { fill: #f2f4f7; }
+  .dog.husky .nose { fill: #1f2329; }
+  .iris circle { fill: #5aaee8; }
+  .iris circle.pupil { fill: #1f2329; }
   .band { fill: none; stroke: #4b5563; stroke-width: 3; stroke-linecap: round; }
   .cup { fill: #6b7280; stroke: #374151; stroke-width: 1.2; }
 
@@ -370,20 +399,26 @@
     96%, 100% { transform: translate(0, 0); }
   }
 
-  /* side-on dog for the awards dropdown: leans over the edge and reaches a paw down to tap the arrow */
-  .side .body { fill: #e0a458; }
-  .side .tail path { fill: none; stroke: #e0a458; stroke-width: 5; stroke-linecap: round; }
-  .side .tail { transform-origin: 9px 40px; animation: wag 0.7s ease-in-out infinite; }
-  .side .ear.b { fill: #6b4226; animation: none; }
-  .side .ear.f { fill: #d99a4c; animation: none; }
-  .side .head { transform-origin: 50px 32px; }
-  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 3.2s ease-in-out infinite; }
-  .side[data-pose='paw'] .eyes { transform: translateY(1.2px); animation: none; }
-  .arm { position: absolute; left: 37.5px; top: 38px; width: 9px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
+  /* beagle for the awards dropdown: lies along the edge and reaches a paw down to the arrow */
+  .dog.side { width: 86px; height: 56px; }
+  .side .window, .side .rig { width: 86px; height: 56px; }
+  .side .body, .side .neck, .side .face { fill: #c98a4b; }
+  .side .haunch, .side .limb.far { fill: #b77a3e; }
+  .side .saddle { fill: #2b2622; }
+  .side .bib, .side .sock, .side .blaze, .side .cheek, .side .muzzle { fill: #f7f3ec; }
+  .side .flop { fill: #7a4a26; }
+  .side .tail path { fill: none; stroke: #c98a4b; stroke-width: 4.5; stroke-linecap: round; }
+  .side .tail path.tip { stroke: #f7f3ec; }
+  .side .tail { transform-origin: 23px 47px; animation: wag 0.9s ease-in-out infinite; }
+  .side .neckg { transform-origin: 64px 58px; transform: rotate(8deg); }
+  .side .head { transform-origin: 75px 34px; transform: rotate(16deg); }
+  .side[data-pose='paw'] .head { animation: watch 3.2s ease-in-out infinite; }
+  .arm { position: absolute; left: 50px; top: 48px; width: 8px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
   .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: claw 3.2s ease-in-out infinite; }
   .side[data-pose='paw'] .leg::after { animation: curl 3.2s ease-in-out infinite; }
-  .leg { display: block; position: relative; width: 9px; height: 100%; border-radius: 4.5px 4.5px 0 0; background: #d9993f; }
-  .leg::after { content: ''; position: absolute; left: -2px; bottom: -4px; width: 13px; height: 11px; border-radius: 7px; background: #fff1d6; transform-origin: 50% 20%; }
+  .leg { display: block; position: relative; width: 8px; height: 100%; border-radius: 4px 4px 3px 3px; background: linear-gradient(90deg, #c98a4b, #b77a3e); }
+  /* paw: cream with two toe lines */
+  .leg::after { content: ''; position: absolute; left: -2.5px; bottom: -4px; width: 13px; height: 10px; border-radius: 6px 6px 5px 5px; background: linear-gradient(90deg, transparent 34%, #d9ccb8 34% 40%, transparent 40% 60%, #d9ccb8 60% 66%, transparent 66%) bottom / 100% 45% no-repeat, #f7f3ec; transform-origin: 50% 20%; }
   @keyframes wag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
   /* a lazy, curious paw: lowers onto the arrow's tip, scratches at it a few times, lifts and rests */
   @keyframes claw {
@@ -403,8 +438,8 @@
   }
   /* the head follows the paw */
   @keyframes watch {
-    0%, 76%, 100% { transform: rotate(12deg); }
-    20%, 50% { transform: rotate(16deg); }
+    0%, 76%, 100% { transform: rotate(14deg); }
+    20%, 50% { transform: rotate(20deg); }
   }
 
   @media print { .dog { display: none !important; } }
@@ -437,7 +472,6 @@
     let opened = false;
     let raf = 0;
     let coolUntil = 0;
-    let audio: AudioContext | null = null;
 
     type Stop = {
       id: string;
@@ -463,13 +497,19 @@
       return { id, el, pose, left, dog, w, h, x: 0, y: 0, f: 0, gone: false, timer: 0, busy: false };
     };
 
-    const more_ = make('more', more, 'paw', false, sideTpl);
+    const more_ = make('more', more, 'paw', false, sideTpl, 86, 56);
     const stops: Stop[] = [
       make('edu', eduList, 'eat', false, readTpl, 140, 56),
       make('proj', projectGrid, 'type'),
       make('cert', certList, 'rest'),
       more_,
     ];
+
+    // breeds: a pug with the headphones, a husky resting on the certificates
+    for (const s of stops) {
+      if (s.id === 'proj') { s.dog.classList.add('pug'); s.dog.setAttribute('aria-label', 'Pug wearing headphones. Press to make it bark.'); }
+      if (s.id === 'cert') { s.dog.classList.add('husky'); s.dog.setAttribute('aria-label', 'Husky. Press to make it bark.'); }
+    }
 
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const ease = (p: number) => p * p * (3 - 2 * p);
@@ -490,11 +530,11 @@
           if (arrow) {
             const a = arrow.getBoundingClientRect();
             // the paw lands on the left tip of the chevron, so it never covers the arrow
-            x = a.left + a.width * 0.2 - 42;
+            x = a.left + a.width * 0.2 - 54;
             // the chevron is drawn from 9/24 of the icon's height, so aim at the visible stroke
-            s.dog.style.setProperty('--reach', `${Math.max(14, Math.round(a.top + a.height * 0.375 - r.top - 3))}px`);
+            s.dog.style.setProperty('--reach', `${Math.max(14, Math.round(a.top + a.height * 0.375 - r.top - 1))}px`);
           }
-          x = Math.min(Math.max(8, x), innerWidth - W - 8);
+          x = Math.min(Math.max(8, x), innerWidth - s.w - 8);
         }
         s.x = Math.round((x + scrollX) * dpr) / dpr;
         s.y = ledge - s.h;
@@ -548,37 +588,9 @@
       }, ms);
     };
 
-    const woof = () => {
-      try {
-        audio = audio || new AudioContext();
-        if (audio.state === 'suspended') void audio.resume();
-        const t0 = audio.currentTime;
-        for (const [o, f0, f1] of [[0, 360, 170], [0.22, 330, 150]]) {
-          const osc = audio.createOscillator();
-          const lp = audio.createBiquadFilter();
-          const g = audio.createGain();
-          osc.type = 'sawtooth';
-          lp.type = 'lowpass';
-          lp.frequency.value = 1400;
-          osc.frequency.setValueAtTime(f0, t0 + o);
-          osc.frequency.exponentialRampToValueAtTime(f1, t0 + o + 0.14);
-          g.gain.setValueAtTime(0.0001, t0 + o);
-          g.gain.exponentialRampToValueAtTime(0.16, t0 + o + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + o + 0.17);
-          osc.connect(lp);
-          lp.connect(g);
-          g.connect(audio.destination);
-          osc.start(t0 + o);
-          osc.stop(t0 + o + 0.2);
-        }
-      } catch (e) {
-        /* no audio available: the bubble still shows */
-      }
-    };
 
     for (const s of stops) {
       s.dog.addEventListener('click', () => {
-        woof();
         bark(s, 800);
       });
     }
