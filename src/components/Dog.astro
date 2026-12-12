@@ -476,10 +476,14 @@
 
     const layout = () => {
       const col = mainEl.getBoundingClientRect();
+      // snap to the screen's pixel grid: the dog's bottom must end exactly on the device pixel
+      // above the card's border, or at 125%/150% display scaling it paints into the border's row
+      // and leaves a faint light line under the paws and paper
+      const dpr = window.devicePixelRatio || 1;
       for (const s of stops) {
         const r = s.el.getBoundingClientRect();
         let x = s.left ? r.left + 6 : col.right - s.w - (s.w > W ? 16 : 24);
-        const y = r.top - s.h;
+        const ledge = Math.floor((r.top + scrollY) * dpr) / dpr;
         if (s.id === 'more') {
           // line the reaching paw up with the dropdown arrow and size it to just touch it
           const arrow = more.querySelector('summary svg');
@@ -492,8 +496,8 @@
           }
           x = Math.min(Math.max(8, x), innerWidth - W - 8);
         }
-        s.x = Math.round(x + scrollX);
-        s.y = Math.round(y + scrollY);
+        s.x = Math.round((x + scrollX) * dpr) / dpr;
+        s.y = ledge - s.h;
         s.dog.style.transform = `translate(${s.x}px, ${s.y}px)`;
       }
     };
