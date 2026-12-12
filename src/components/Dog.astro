@@ -128,6 +128,7 @@
             <ellipse class="nose" cx="96" cy="35.6" rx="2.4" ry="2" />
             <path class="mouth" d="M85 40.5 q5 2.2 10 -1.5" />
             <g class="eyes"><circle class="eye" cx="81" cy="30" r="1.9" /><circle class="glint" cx="81.7" cy="29.3" r="0.6" /></g>
+            <g class="shut"><path d="M79 30.4 q2 1.8 4 0" /></g>
             <path class="flop" d="M69.5 24.5 C63.5 26 61.5 34 63.5 42 C65 46.5 70 46.5 71.5 42 C73 36 74.5 30 74.5 25.5z" />
           </g>
         </g>
@@ -413,8 +414,17 @@
   .side .neckg { transform-origin: 64px 58px; transform: rotate(8deg); }
   .side .head { transform-origin: 75px 34px; transform: rotate(16deg); }
   .side[data-pose='paw'] .head { animation: watch 3.2s ease-in-out infinite; }
-  .arm { position: absolute; left: 50px; top: 48px; width: 8px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
-  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: claw 3.2s ease-in-out infinite; }
+  .arm { position: absolute; left: 50px; top: 48px; width: 8px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); transform-origin: 50% 0; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease 0.15s; }
+  .side .arm { display: block; }
+  .side[data-pose='paw'] .arm { animation: claw 3.2s ease-in-out infinite; }
+  .side .neckg, .side .head { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+  /* rest: paw pulled back up, chin down on the edge, eyes closed, slow happy wag */
+  .side[data-pose='rest'] .arm { transform: scaleY(0); opacity: 0; }
+  .side[data-pose='rest'] .neckg { transform: rotate(12deg); }
+  .side[data-pose='rest'] .head { transform: rotate(22deg); animation: none; }
+  .side[data-pose='rest'] .eyes { opacity: 0; animation: none; }
+  .side[data-pose='rest'] .shut { opacity: 1; }
+  .side[data-pose='rest'] .tail { animation-duration: 1.8s; }
   .side[data-pose='paw'] .leg::after { animation: curl 3.2s ease-in-out infinite; }
   .leg { display: block; position: relative; width: 8px; height: 100%; border-radius: 4px 4px 3px 3px; background: linear-gradient(90deg, #c98a4b, #b77a3e); }
   /* paw: cream with two toe lines */
@@ -469,7 +479,6 @@
     const W = 80;
     const H = 44;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let opened = false;
     let raf = 0;
     let coolUntil = 0;
 
@@ -595,16 +604,21 @@
       });
     }
 
-    // opening the dropdown: the dog that was tempting you barks once, then leaves
+    // opening the dropdown: the beagle that was tempting you barks happily, pulls its paw back
+    // and settles down with its chin on the edge; closing it again wakes it up to paw at the arrow
+    const settle = (pose: string) => {
+      more_.pose = pose;
+      more_.dog.dataset.pose = pose;
+    };
     more.addEventListener('toggle', () => {
-      if (more.open && !opened) {
-        opened = true;
-        if (more_.f > 0.3) {
-          bark(more_, 1300, () => {
-            more_.gone = true;
-            schedule();
-          });
-        } else more_.gone = true;
+      if (more.open) {
+        if (more_.f > 0.3) bark(more_, 900, () => settle('rest'));
+        else settle('rest');
+      } else {
+        clearTimeout(more_.timer);
+        more_.busy = false;
+        delete more_.dog.dataset.bark;
+        settle('paw');
       }
       layout();
       schedule();
