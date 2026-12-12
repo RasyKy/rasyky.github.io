@@ -33,9 +33,9 @@
 }
 
 :root[data-theme='light'] {
-  /* soft off-white page with pure white cards on top */
+  /* soft off-white for both the page and the cards; the border and shadow separate them */
   --bg: #fafafa;
-  --card-bg: #ffffff;
+  --card-bg: #fafafa;
   --fg: #09090b;
   --body: #3f3f46;
   --muted: #52525b;
