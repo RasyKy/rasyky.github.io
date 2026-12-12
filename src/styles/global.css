@@ -221,9 +221,12 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
 .card h3 { margin: 20px 0 0; font-size: var(--fs-title); line-height: 1.3; color: var(--fg); font-weight: var(--fw-medium); }
 .card .desc { margin-top: 8px; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 20px 0 0; }
-.skills { display: grid; gap: 18px; margin: 0; }
-.skill-row { display: grid; gap: 8px; }
-.skill-row dt { color: var(--muted); font-size: var(--fs-label); font-weight: var(--fw-medium); }
+.skills { display: grid; gap: 0; margin: 0; }
+.skill-row { display: grid; gap: 8px; padding: 18px 0; }
+.skill-row:first-child { padding-top: 0; }
+.skill-row:last-child { padding-bottom: 0; }
+.skill-row + .skill-row { border-top: 1px solid var(--border); }
+.skill-row dt { color: var(--body); font-size: var(--fs-label); font-weight: var(--fw-medium); }
 .skill-row dd { margin: 0; }
 .skill-row .tags { margin: 0; }
 .skill-row .tags li { display: inline-flex; align-items: center; gap: 6px; }
