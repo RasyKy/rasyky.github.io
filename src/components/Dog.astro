@@ -107,15 +107,17 @@
         <g class="tail"><path d="M8 40 C5.5 39 4 37 4 34.5" /></g>
         <path class="body" d="M7 44 C8 35 17 29 29 29 C39 29 45 35 49 44z" />
         <g class="head">
-          <path class="ear b" d="M41 19 L39 4 L52 12z" />
+          <path class="ear b" d="M42 19 C39 12 40 6 44 2.5 C49 5.5 51 11 50.5 17z" />
           <ellipse class="face" cx="54" cy="25" rx="13" ry="11" />
+          <path class="blaze" d="M57.5 15 C61.5 16 64.5 19.5 66 23.5 L61.5 25 C60.5 22 59 19.5 56.5 17.5z" />
           <ellipse class="muzzle" cx="65.5" cy="29" rx="9.5" ry="6" />
           <ellipse class="open" cx="68" cy="33" rx="4.5" ry="3" />
           <path class="tongue" d="M65 32 q2.5 7 5 0z" />
           <ellipse class="nose" cx="73.6" cy="27.2" rx="2.7" ry="2.3" />
           <path class="mouth" d="M64 32.4 q5 2.4 10 -0.6" />
-          <g class="eyes"><circle class="eye" cx="59" cy="21.5" r="2.2" /></g>
-          <path class="ear f" d="M47 15 L47 2.5 L58.5 10z" />
+          <g class="eyes"><circle class="eye" cx="59" cy="21.5" r="2.2" /><circle class="glint" cx="59.8" cy="20.7" r="0.7" /></g>
+          <path class="ear f" d="M48 16 C46 9 48 3.5 52.5 0.8 C57.5 4 59.5 10 58 15.5z" />
+          <path class="ear-in" d="M50.3 14.5 C49.5 10 50.8 6 52.6 3.8 C54.8 6.5 55.8 10 55.3 13.8z" />
         </g>
       </svg>
     </span>
@@ -351,25 +353,46 @@
   .side .body { fill: #e0a458; }
   .side .tail path { fill: none; stroke: #e0a458; stroke-width: 5; stroke-linecap: round; }
   .side .tail { transform-origin: 9px 40px; animation: wag 0.7s ease-in-out infinite; }
-  .side .ear.b { fill: #a96b30; animation: none; }
-  .side .ear.f { fill: #b9783a; animation: none; }
+  .side .ear.b { fill: #6b4226; animation: none; }
+  .side .ear.f { fill: #d99a4c; animation: none; }
   .side .head { transform-origin: 50px 32px; }
-  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 0.8s ease-in-out infinite alternate; }
+  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 2.6s ease-in-out infinite; }
   .side[data-pose='paw'] .eyes { transform: translateY(1.2px); animation: none; }
   .arm { position: absolute; left: 37.5px; top: 38px; width: 9px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
-  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: sway 0.8s linear infinite alternate; }
-  .side[data-pose='paw'] .leg::after { animation: flick 0.8s ease-in-out infinite alternate; }
+  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: claw 2.6s ease-in-out infinite; }
+  .side[data-pose='paw'] .leg::after { animation: curl 2.6s ease-in-out infinite; }
   .leg { display: block; position: relative; width: 9px; height: 100%; border-radius: 4.5px 4.5px 0 0; background: #d9993f; }
   .leg::after { content: ''; position: absolute; left: -2px; bottom: -4px; width: 13px; height: 11px; border-radius: 7px; background: #fff1d6; transform-origin: 50% 20%; }
   @keyframes wag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
-  /* the leg swings from the shoulder like a pendulum, so the paw bats the arrow at the bottom of each swing */
-  @keyframes sway {
-    0% { transform: translateY(-3px) rotate(-17deg); animation-timing-function: ease-in; }
-    50% { transform: translateY(0) rotate(0deg); animation-timing-function: ease-out; }
-    100% { transform: translateY(-3px) rotate(17deg); }
+  /* clawing at the arrow: wind up, strike, drag back across it, pause, then two quick taps, rest */
+  @keyframes claw {
+    0% { transform: translateY(-6px) rotate(-8deg); }
+    10% { transform: translateY(-8px) rotate(-16deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+    15% { transform: translateY(0) rotate(12deg); animation-timing-function: ease-out; }
+    24% { transform: translateY(1px) rotate(2deg); }
+    34% { transform: translateY(0) rotate(0deg); }
+    44% { transform: translateY(-7px) rotate(-12deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+    49% { transform: translateY(0) rotate(7deg); animation-timing-function: ease-out; }
+    54% { transform: translateY(-4px) rotate(-5deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+    58% { transform: translateY(0) rotate(9deg); animation-timing-function: ease-out; }
+    66% { transform: translateY(1px) rotate(-1deg); }
+    82%, 100% { transform: translateY(-6px) rotate(-8deg); }
   }
-  @keyframes flick { 0% { transform: rotate(14deg); } 100% { transform: rotate(-14deg); } }
-  @keyframes watch { 0% { transform: rotate(11deg); } 100% { transform: rotate(17deg); } }
+  /* the paw spreads on each strike and curls as it pulls back */
+  @keyframes curl {
+    0%, 10%, 44%, 54% { transform: rotate(10deg) scale(0.92); }
+    15%, 49%, 58% { transform: rotate(-8deg) scale(1.08, 0.92); }
+    24%, 66% { transform: rotate(4deg) scale(1); }
+    82%, 100% { transform: rotate(10deg) scale(0.92); }
+  }
+  /* the head follows the paw */
+  @keyframes watch {
+    0%, 10% { transform: rotate(11deg); }
+    15%, 34% { transform: rotate(17deg); }
+    44% { transform: rotate(13deg); }
+    49%, 66% { transform: rotate(17deg); }
+    82%, 100% { transform: rotate(11deg); }
+  }
 
   @media print { .dog { display: none !important; } }
   @media (prefers-reduced-motion: reduce) {
