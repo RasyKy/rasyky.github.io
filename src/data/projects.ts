@@ -342,3 +342,11 @@ export const activities: Activity[] = [
     },
   },
 ];
+
+// Skills, grouped. Only list what your projects or certificates show; edit freely.
+export const skills: { group: string; items: string[] }[] = [
+  { group: 'Languages', items: ['TypeScript', 'Python'] },
+  { group: 'Web & mobile', items: ['Next.js', 'React Native', 'Nuxt.js'] },
+  { group: 'Backend & APIs', items: ['Supabase', 'Stripe', 'Google Maps API', 'Gemini API', 'LLM APIs', 'Polygon'] },
+  { group: 'Security', items: ['Wazuh (SIEM)', 'Sysmon', 'Shuffle (SOAR)', 'MITRE ATT&CK'] },
+];

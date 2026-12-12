@@ -4,7 +4,7 @@ import Socials from '../components/Socials.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Dog from '../components/Dog.astro';
-import { projects, certificates, education, activities, activityIcons } from '../data/projects';
+import { projects, certificates, education, activities, activityIcons, skills } from '../data/projects';
 const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d.images ?? []).map((im: any) => ({ label: im.label, images: [im] }));
 ---
 <Layout>
@@ -33,6 +33,18 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
       <div class="link-row">
         <Socials />
       </div>
+    </section>
+
+    <section class="section" aria-labelledby="skills">
+      <h2 id="skills">skills</h2>
+      <dl class="card skills">
+        {skills.map((s) => (
+          <div class="skill-row">
+            <dt>{s.group}</dt>
+            <dd><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+          </div>
+        ))}
+      </dl>
     </section>
 
     <section class="section" aria-labelledby="education">
