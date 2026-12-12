@@ -6,14 +6,16 @@
   /* neutral greys (no blue tint) */
   --bg: #0a0a0a;
   --card-bg: #0a0a0a;
-  --fg: #fafafa;
+  /* off-white instead of pure white, softer on the near-black background */
+  --fg: #ededed;
   --body: #d4d4d4;
   --muted: #a3a3a3;
   --border: #2a2a2a;
   --card-shadow: none;
   --pill-bg: #262626;
-  --pill-fg: #f5f5f5;
-  --btn-bg: #fafafa;
+  --pill-fg: #ededed;
+  --btn-bg: #e5e5e5;
+  --paper: #ecebe8;
   --btn-fg: #0a0a0a;
   --focus: #93c5fd;
   --gutter: 16px;
@@ -36,6 +38,7 @@
   /* soft off-white for both the page and the cards; the border and shadow separate them */
   --bg: #fafafa;
   --card-bg: #fafafa;
+  --paper: #ffffff;
   --fg: #09090b;
   --body: #3f3f46;
   --muted: #52525b;
