@@ -140,6 +140,10 @@ a { color: inherit; }
   .nav a { padding-inline: 12px; font-size: var(--fs-body); }
 }
 
+/* "Copied" tooltip on the email icon */
+.email-btn { position: relative; }
+.copied { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(calc(-50% + var(--shift, 0px))); padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--fg); font-size: var(--fs-label); font-weight: var(--fw-medium); white-space: nowrap; pointer-events: none; }
+.copied.show { display: block; }
 .icon-btn {
   display: inline-flex;
   align-items: center;
