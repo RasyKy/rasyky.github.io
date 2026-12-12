@@ -47,7 +47,7 @@ export const projects: Project[] = [
   {
     slug: 'soc-lab',
     title: 'SOC Lab',
-    description: 'Home SOC lab that collects endpoint logs, detects attacks and automates response.',
+    description: 'Cloud-hosted SOC simulator built in an internship: detects attacks and automates response.',
     tags: ['Wazuh', 'Sysmon', 'Shuffle', 'MITRE ATT&CK'],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/SOC-Lab' }],
   },
