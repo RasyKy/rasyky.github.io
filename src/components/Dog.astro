@@ -185,10 +185,6 @@
   .dog[data-pose='paw'] .paw.r { animation: tap 0.6s ease-in-out infinite; }
   .dog[data-pose='paw'] .eyes { transform: translateY(1.8px); animation: none; }
   .dog[data-pose='paw'] .head { transform: rotate(-4deg); }
-  /* bark: head up, mouth open */
-  .dog[data-pose='bark'] .head { transform: translateY(-4px); animation: none; }
-  .dog[data-pose='bark'] .open, .dog[data-pose='bark'] .tongue { opacity: 1; }
-  .dog[data-pose='bark'] .mouth { opacity: 0; }
 
   @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
   @keyframes twitch { 0%, 90%, 100% { transform: rotate(0deg); } 93% { transform: rotate(-7deg); } 96% { transform: rotate(3deg); } }
@@ -219,7 +215,6 @@
     pointer-events: none;
     transition: opacity 0.15s;
   }
-  .dog[data-pose='bark'] .bubble { opacity: 1; }
   .zzz { position: absolute; right: -2px; top: -14px; display: none; color: var(--muted); pointer-events: none; }
   .zzz i { position: absolute; font-style: normal; font-weight: 500; opacity: 0; animation: float 2.4s ease-in-out infinite; }
   .zzz i:nth-child(2) { animation-delay: 0.8s; font-size: 0.85rem; }
@@ -273,7 +268,6 @@
   .read[data-pose='eat'] .bite-line.k6 { animation: read-b6 6.6s step-end infinite; }
   .read[data-pose='eat'] .crumb.k6 { animation: read-c6 6.6s ease-in infinite; }
   .read[data-pose='eat'] .mouth { opacity: 1; }
-  .read[data-pose='bark'] .head { transform: rotate(-12deg); animation: none; }
   .paper { fill: #fff; stroke: #aeb4bd; stroke-width: 0.8; }
   .title { fill: none; stroke: #4b5563; stroke-width: 1.2; stroke-linecap: round; }
   .bite circle { fill: #000; }
@@ -284,7 +278,7 @@
   .crumb { fill: #fff; stroke: #aeb4bd; stroke-width: 0.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
   .tag { position: absolute; right: -4px; top: -30px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
   .read:has(.sheet:hover) .tag, .read:focus-visible .tag { opacity: 1; }
-  .read[data-pose='bark'] .tag { opacity: 0; }
+  .read[data-bark] .tag { opacity: 0; }
   @keyframes read-head {
     0%, 8% { transform: rotate(6deg); }
     9.72% { transform: rotate(6deg); }
@@ -362,7 +356,6 @@
   .side .head { transform-origin: 50px 32px; }
   .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 0.8s ease-in-out infinite alternate; }
   .side[data-pose='paw'] .eyes { transform: translateY(1.2px); animation: none; }
-  .side[data-pose='bark'] .head { transform: rotate(-12deg); }
   .arm { position: absolute; left: 37.5px; top: 38px; width: 9px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
   .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: sway 0.8s linear infinite alternate; }
   .side[data-pose='paw'] .leg::after { animation: flick 0.8s ease-in-out infinite alternate; }
@@ -382,6 +375,12 @@
   @media (prefers-reduced-motion: reduce) {
     .dog, .dog * { animation: none !important; transition: none !important; }
   }
+  /* bark is an overlay: the dog keeps doing its own thing (eating, listening, pawing),
+     it just opens its mouth and the bubble shows */
+  .dog.dog[data-bark] .bubble { opacity: 1; }
+  .dog.dog[data-bark] .open, .dog.dog[data-bark] .tongue { opacity: 1; }
+  .dog.dog[data-bark] .mouth { opacity: 0; }
+  .dog.dog[data-pose='rest'][data-bark] .head { transform: translateY(0); }
 </style>
 
 <script>
@@ -492,13 +491,13 @@
       if (!raf) raf = requestAnimationFrame(render);
     };
 
-    const act = (s: Stop, pose: string, ms: number, then?: () => void) => {
+    const bark = (s: Stop, ms: number, then?: () => void) => {
       s.busy = true;
-      s.dog.dataset.pose = pose;
+      s.dog.dataset.bark = '';
       clearTimeout(s.timer);
       s.timer = window.setTimeout(() => {
         s.busy = false;
-        s.dog.dataset.pose = s.pose;
+        delete s.dog.dataset.bark;
         then?.();
       }, ms);
     };
@@ -534,7 +533,7 @@
     for (const s of stops) {
       s.dog.addEventListener('click', () => {
         woof();
-        act(s, 'bark', 800);
+        bark(s, 800);
       });
     }
 
@@ -543,7 +542,7 @@
       if (more.open && !opened) {
         opened = true;
         if (more_.f > 0.3) {
-          act(more_, 'bark', 1300, () => {
+          bark(more_, 1300, () => {
             more_.gone = true;
             schedule();
           });
@@ -553,7 +552,7 @@
       schedule();
     });
 
-    // a mouse that gets close to a dog sometimes gets barked or pawed at (silently)
+    // a mouse that gets close to a dog sometimes gets barked at (silently)
     let pointer: PointerEvent | null = null;
     let pointerRaf = 0;
     addEventListener('pointermove', (e) => {
@@ -565,12 +564,12 @@
         const now = performance.now();
         if (!pointer || now < coolUntil) return;
         for (const s of stops) {
-          if (s.f < 0.85 || s.busy || s.pose === 'sleep') continue;
+          if (s.f < 0.85 || s.busy) continue;
           const r = s.dog.getBoundingClientRect();
           if (Math.hypot(pointer.clientX - (r.left + s.w / 2), pointer.clientY - (r.top + s.h / 2)) > 140) continue;
           coolUntil = now + 6000;
           if (Math.random() < 0.3) return;
-          act(s, Math.random() < 0.5 ? 'bark' : 'paw', 1300);
+          bark(s, 1000);
           return;
         }
       });
