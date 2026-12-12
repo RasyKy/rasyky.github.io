@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Socials from '../components/Socials.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Dog from '../components/Dog.astro';
 import { projects, certificates, education, activities, activityIcons } from '../data/projects';
 const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d.images ?? []).map((im: any) => ({ label: im.label, images: [im] }));
 ---
@@ -219,4 +220,5 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
       <div class="socials"><Socials /></div>
     </div>
   </footer>
+  <Dog />
 </Layout>

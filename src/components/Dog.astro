@@ -1,0 +1,319 @@
+---
+// A small corgi that peeks over the top edge of a section when you pause on it,
+// does a different thing at each key section, and ducks back down when you move
+// on. It never moves around the page. Click it to hear it bark.
+---
+<button class="dog out" type="button" aria-label="Dog. Press to make it bark." data-pose="peek" hidden>
+  <span class="bubble" aria-hidden="true">woof!</span>
+  <span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
+  <span class="window">
+    <svg class="rig" viewBox="0 0 80 44" aria-hidden="true" focusable="false">
+      <g class="head">
+        <path class="ear l" d="M21 21 L22 1 L38 11z" />
+        <path class="ear r" d="M59 21 L58 1 L42 11z" />
+        <path class="ear-in l" d="M25.5 16 L25.5 6.5 L33.5 11z" />
+        <path class="ear-in r" d="M54.5 16 L54.5 6.5 L46.5 11z" />
+        <ellipse class="face" cx="40" cy="26" rx="19" ry="16" />
+        <path class="blaze" d="M40 11 C36.5 17 35.5 23 36.5 30 L43.5 30 C44.5 23 43.5 17 40 11z" />
+        <ellipse class="muzzle" cx="40" cy="33" rx="10.5" ry="7.5" />
+        <ellipse class="open" cx="40" cy="37" rx="5" ry="3.6" />
+        <path class="tongue" d="M37 36 q3 8 6 0z" />
+        <ellipse class="nose" cx="40" cy="29.6" rx="3.7" ry="2.7" />
+        <path class="mouth" d="M40 32.2 v2.4 M40 34.6 q-3.6 2.8 -6.6 0 M40 34.6 q3.6 2.8 6.6 0" />
+        <g class="eyes"><circle class="eye" cx="30.5" cy="23" r="2.3" /><circle class="eye" cx="49.5" cy="23" r="2.3" /></g>
+        <g class="shut"><path d="M27.8 23.4 q2.7 2.6 5.4 0" /><path d="M46.8 23.4 q2.7 2.6 5.4 0" /></g>
+      </g>
+      <g class="paw l"><rect x="20" y="36" width="15" height="16" rx="7.5" /></g>
+      <g class="paw r"><rect x="45" y="36" width="15" height="16" rx="7.5" /></g>
+    </svg>
+  </span>
+</button>
+
+<style>
+  .dog {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 80px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dog[hidden] { display: none; }
+  .dog:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 10px 10px 0 0; }
+  /* the window ends at the ledge, so the dog looks like it is behind the edge */
+  .window { display: block; width: 80px; height: 44px; overflow: hidden; }
+  .rig { display: block; width: 80px; height: 44px; transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .dog.out { visibility: hidden; transition: visibility 0s 0.34s; }
+  .dog.out .rig { transform: translateY(105%); transition-timing-function: ease-in; }
+
+  .ear { fill: #b9783a; }
+  .ear-in { fill: #e9a3a0; }
+  .face { fill: #e0a458; }
+  .blaze, .muzzle { fill: #fff1d6; }
+  .paw rect { fill: #d9993f; }
+  .nose, .eye { fill: #2a1d14; }
+  .shut path, .mouth { fill: none; stroke: #2a1d14; stroke-width: 1.7; stroke-linecap: round; }
+  .shut { opacity: 0; }
+  .open { fill: #5a2230; opacity: 0; }
+  .tongue { fill: #e8738a; opacity: 0; }
+
+  .head { transform-origin: 40px 34px; transition: transform 0.25s ease; }
+  .ear.l, .ear-in.l { transform-origin: 30px 14px; }
+  .ear.r, .ear-in.r { transform-origin: 50px 14px; }
+  .eyes { transform-origin: 40px 23px; animation: blink 4.6s infinite; }
+  .ear { animation: twitch 7s infinite; }
+  .paw { transition: transform 0.25s ease; }
+
+  /* peek: ears twitch, eyes blink */
+  /* rest: chin lowered onto the ledge */
+  .dog[data-pose='rest'] .head { transform: translateY(5px); }
+  /* sleep: head down, eyes shut, slow breathing */
+  .dog[data-pose='sleep'] .head { transform: translateY(8px); animation: breathe 2.8s ease-in-out infinite; }
+  .dog[data-pose='sleep'] .eyes { opacity: 0; animation: none; }
+  .dog[data-pose='sleep'] .shut { opacity: 1; }
+  /* lick: one paw up to the mouth */
+  .dog[data-pose='lick'] .paw.r { transform: translate(-9px, -8px) rotate(-12deg); }
+  .dog[data-pose='lick'] .head { transform: rotate(5deg); }
+  .dog[data-pose='lick'] .tongue { opacity: 1; animation: lick 0.5s ease-in-out infinite; transform-origin: 40px 36px; }
+  /* paw: tapping the ledge to tempt a click, eyes looking down at it */
+  .dog[data-pose='paw'] .paw.r { animation: tap 0.6s ease-in-out infinite; }
+  .dog[data-pose='paw'] .eyes { transform: translateY(1.8px); animation: none; }
+  .dog[data-pose='paw'] .head { transform: rotate(-4deg); }
+  /* bark: head up, mouth open */
+  .dog[data-pose='bark'] .head { transform: translateY(-4px); }
+  .dog[data-pose='bark'] .open, .dog[data-pose='bark'] .tongue { opacity: 1; }
+  .dog[data-pose='bark'] .mouth { opacity: 0; }
+
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+  @keyframes twitch { 0%, 90%, 100% { transform: rotate(0deg); } 93% { transform: rotate(-7deg); } 96% { transform: rotate(3deg); } }
+  @keyframes tap { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-13px); } }
+  @keyframes lick { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
+  @keyframes breathe { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(9.5px); } }
+
+  .bubble {
+    position: absolute;
+    left: 50%;
+    top: -30px;
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .dog[data-pose='bark'] .bubble { opacity: 1; }
+  .zzz { position: absolute; right: -2px; top: -14px; display: none; color: var(--muted); pointer-events: none; }
+  .zzz i { position: absolute; font-style: normal; font-weight: 500; opacity: 0; animation: float 2.4s ease-in-out infinite; }
+  .zzz i:nth-child(2) { animation-delay: 0.8s; font-size: 0.85rem; }
+  .zzz i:nth-child(3) { animation-delay: 1.6s; font-size: 0.7rem; }
+  .dog[data-pose='sleep'] .zzz { display: block; }
+  @keyframes float { 0% { opacity: 0; transform: translate(0, 8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -14px); } }
+
+  @media print { .dog { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dog, .dog * { animation: none !important; transition: none !important; }
+    .dog.out { transition: none !important; }
+  }
+</style>
+
+<script>
+  const dog = document.querySelector<HTMLButtonElement>('.dog');
+  const mainEl = document.querySelector('main');
+  const h1 = document.querySelector('main h1');
+  const footer = document.querySelector('footer');
+  const more = document.querySelector<HTMLDetailsElement>('details.more');
+  const sel = (s: string) => document.querySelector(s);
+  const eduList = sel('section[aria-labelledby="education"] ul');
+  const projectGrid = sel('section[aria-labelledby="projects"] .grid');
+  const certList = sel('section[aria-labelledby="certificates"] ul');
+
+  if (dog && mainEl && h1 && footer && more && eduList && projectGrid && certList) {
+    const W = 80;
+    const H = 44;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let opened = false;
+    let shown: Stop | null = null;
+    let pending: Stop | null | undefined;
+    let timer = 0;
+    let overrideTimer = 0;
+    let override: string | null = null;
+    let coolUntil = 0;
+    let audio: AudioContext | null = null;
+    let ready = false;
+
+    type Stop = { id: string; el: Element; pose: string; left?: boolean };
+    const stops: Stop[] = [
+      { id: 'hero', el: h1, pose: 'peek', left: true },
+      { id: 'edu', el: eduList, pose: 'peek' },
+      { id: 'proj', el: projectGrid, pose: 'lick' },
+      { id: 'cert', el: certList, pose: 'rest' },
+      { id: 'more', el: more, pose: 'paw' },
+      { id: 'foot', el: footer, pose: 'sleep' },
+    ];
+
+    const place = (s: Stop) => {
+      const r = s.el.getBoundingClientRect();
+      const col = (s.id === 'foot' ? mainEl : s.el).getBoundingClientRect();
+      const x = s.left ? r.left + 6 : col.right - W - 24;
+      const y = s.id === 'hero' ? r.top + 12 - H : r.top - H;
+      dog.style.transform = `translate(${Math.round(x + scrollX)}px, ${Math.round(y + scrollY)}px)`;
+    };
+
+    const pick = (): Stop | null => {
+      const vh = innerHeight;
+      const bottom = scrollY + vh >= document.documentElement.scrollHeight - 30;
+      if (scrollY < 80) return stops[0];
+      if (bottom && opened) return stops[5];
+      let best: Stop | null = null;
+      let bestD = Infinity;
+      for (const s of stops.slice(1, 5)) {
+        if (s.id === 'more' && (more.open || opened)) continue;
+        const top = s.el.getBoundingClientRect().top;
+        const lo = s.id === 'more' ? H + 12 : vh * 0.2;
+        const hi = s.id === 'more' ? vh - 70 : vh * 0.75;
+        if (top < lo || top > hi) continue;
+        const d = Math.abs(top - vh * 0.45);
+        if (d < bestD) { best = s; bestD = d; }
+      }
+      return best;
+    };
+
+    const show = (s: Stop | null) => {
+      shown = s;
+      if (!s) {
+        dog.classList.add('out');
+        return;
+      }
+      place(s);
+      dog.dataset.pose = override || s.pose;
+      dog.hidden = false;
+      void dog.offsetWidth;
+      dog.classList.remove('out');
+    };
+
+    const commit = (s: Stop | null) => {
+      if (s === shown) return;
+      if (shown && !reduce.matches) {
+        dog.classList.add('out');
+        window.setTimeout(() => show(s), 340);
+      } else show(s);
+    };
+
+    const update = () => {
+      if (!ready) return;
+      const want = pick();
+      if (want === pending || (pending === undefined && want === shown)) return;
+      pending = want;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const w = pending;
+        pending = undefined;
+        if (w !== undefined) commit(w);
+      }, want ? (want.id === 'hero' && !shown ? 500 : 420) : 140);
+    };
+
+    const act = (pose: string, ms: number, then?: () => void) => {
+      override = pose;
+      if (shown) dog.dataset.pose = pose;
+      clearTimeout(overrideTimer);
+      overrideTimer = window.setTimeout(() => {
+        override = null;
+        if (shown) dog.dataset.pose = shown.pose;
+        then?.();
+      }, ms);
+    };
+
+    const woof = () => {
+      try {
+        audio = audio || new AudioContext();
+        if (audio.state === 'suspended') void audio.resume();
+        const t0 = audio.currentTime;
+        for (const [o, f0, f1] of [[0, 360, 170], [0.22, 330, 150]]) {
+          const osc = audio.createOscillator();
+          const lp = audio.createBiquadFilter();
+          const g = audio.createGain();
+          osc.type = 'sawtooth';
+          lp.type = 'lowpass';
+          lp.frequency.value = 1400;
+          osc.frequency.setValueAtTime(f0, t0 + o);
+          osc.frequency.exponentialRampToValueAtTime(f1, t0 + o + 0.14);
+          g.gain.setValueAtTime(0.0001, t0 + o);
+          g.gain.exponentialRampToValueAtTime(0.16, t0 + o + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + o + 0.17);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(audio.destination);
+          osc.start(t0 + o);
+          osc.stop(t0 + o + 0.2);
+        }
+      } catch (e) {
+        /* no audio available: the bubble still shows */
+      }
+    };
+
+    dog.addEventListener('click', () => {
+      woof();
+      act('bark', 800);
+    });
+
+    // when the dropdown is opened the dog barks once, then wanders off
+    more.addEventListener('toggle', () => {
+      if (more.open && !opened) {
+        opened = true;
+        if (shown && shown.id === 'more') {
+          act('bark', 1300, () => {
+            pending = undefined;
+            commit(null);
+          });
+        }
+      }
+      if (shown) place(shown);
+      update();
+    });
+
+    let pointer: PointerEvent | null = null;
+    let pointerRaf = 0;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !shown) return;
+      pointer = e;
+      if (pointerRaf) return;
+      pointerRaf = requestAnimationFrame(() => {
+        pointerRaf = 0;
+        if (!pointer || !shown || override || dog.dataset.pose === 'sleep') return;
+        const now = performance.now();
+        if (now < coolUntil) return;
+        const r = dog.getBoundingClientRect();
+        if (Math.hypot(pointer.clientX - (r.left + W / 2), pointer.clientY - (r.top + H / 2)) > 140) return;
+        coolUntil = now + 6000;
+        if (Math.random() < 0.3) return;
+        act(Math.random() < 0.5 ? 'bark' : 'paw', 1300);
+      });
+    }, { passive: true });
+
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', () => { if (shown) place(shown); update(); }, { passive: true });
+    new ResizeObserver(() => { if (shown) place(shown); }).observe(document.body);
+
+    const start = () => {
+      if (ready) return;
+      ready = true;
+      update();
+    };
+    if (document.fonts && document.fonts.ready) void document.fonts.ready.then(start);
+    else addEventListener('load', start);
+  }
+</script>
