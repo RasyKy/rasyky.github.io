@@ -41,7 +41,6 @@
         <g class="tail"><path d="M9 50 C6 49 4.5 47 4.5 44.5" /><path class="tip" d="M5.4 47.2 C4.8 46.4 4.5 45.6 4.5 44.5" /></g>
         <path class="body" d="M8 56 C6 46 10 37 24 35 C36 33 52 33 62 36 C68 38 71 46 71 56z" />
         <ellipse class="haunch" cx="22" cy="47" rx="13" ry="9.5" />
-        <path class="chest" d="M56 41 C65 37 74 45 74 56 L54 56z" />
         <rect class="limb far" x="55" y="50.5" width="26" height="6" rx="3" />
         <ellipse class="sock" cx="80" cy="53.4" rx="5" ry="3.3" />
         <ellipse class="sock" cx="30" cy="54.2" rx="9" ry="2.8" />
@@ -52,10 +51,11 @@
           <path class="pg" d="M102 51.5 Q109 42 116 47 L116 53.5 Q109 49.5 102 53.5z" />
           <path class="pg" d="M130 51.5 Q123 42 116 47 L116 53.5 Q123 49.5 130 53.5z" />
           <path class="tx" d="M105 48 q4 -2 8 .5 M105 51 q4 -2 8 .5 M119 47.5 q4 -2 8 .5 M119 50.5 q4 -2 8 .5" />
-          <path class="pg lift" d="M116 47 Q124 38 133 44 L131.5 51.5 Q124 47 116 53.5z" />
+          <path class="pg lift" d="M116 47 Q109 42 102 51.5 L102 53.5 Q109 49.5 116 53.5z" />
         </g>
         <g class="head">
-          <path class="neck" d="M58 44 C58 34 66 28 72 28 L82 44z" />
+          <path class="neck" d="M54 60 C54 46 61 33 70 28 L84 35 C82 44 80 52 79 60z" />
+          <path class="bib" d="M64 60 C66 49 73 40 82 36 L84.5 38 C82.5 46 80.5 53 79.5 60z" />
           <path class="ear b" d="M65 28 C62 20 64 13 68 9.5 C73 13 75 20 75 27z" />
           <ellipse class="face" cx="77" cy="32.5" rx="10.5" ry="9" />
           <path class="blaze" d="M80 25 C84 26 87 29 88.5 32 L84 33.5 C83 30.5 81 28 78.5 26.5z" />
@@ -222,7 +222,8 @@
   .tx { fill: none; stroke: #c4c9d1; stroke-width: 1.1; stroke-linecap: round; }
   .read .head { transform-origin: 62px 42px; transform: rotate(6deg); }
   .read .lift { transform-origin: 116px 52px; }
-  .read .torn { transform-box: fill-box; transform-origin: center; opacity: 0; transform: translate(90px, 37px); }
+  .read .torn { transform-box: fill-box; transform-origin: center; opacity: 0; transform: translate(86px, 37px); }
+  .read .bib { fill: #fff1d6; }
   .read[data-pose='eat'] .head { animation: read-head 3.6s ease-in-out infinite; }
   .read[data-pose='eat'] .lift { animation: read-lift 3.6s ease-in-out infinite; }
   .read[data-pose='eat'] .torn { animation: read-torn 3.6s ease-in infinite; }
@@ -231,31 +232,30 @@
   .read[data-pose='bark'] .torn { animation: none; opacity: 0; }
   @keyframes read-head {
     0%, 18% { transform: rotate(6deg); }
-    32%, 45% { transform: translate(10px, -4px) rotate(24deg); }
-    58% { transform: translate(-1px, -3px) rotate(-4deg); }
-    64% { transform: translate(-1px, -2px) rotate(-1deg); }
-    68% { transform: translate(-1px, -3px) rotate(-8deg); }
-    72% { transform: translate(-1px, -2px) rotate(-1deg); }
-    76% { transform: translate(-1px, -3px) rotate(-7deg); }
-    84%, 100% { transform: rotate(6deg); }
+    30%, 42% { transform: rotate(14deg); }
+    56% { transform: translate(-1px, -2px) rotate(-4deg); }
+    62% { transform: translate(-1px, -1px) rotate(0deg); }
+    67% { transform: translate(-1px, -2px) rotate(-7deg); }
+    72% { transform: translate(-1px, -1px) rotate(0deg); }
+    77% { transform: translate(-1px, -2px) rotate(-6deg); }
+    86%, 100% { transform: rotate(6deg); }
   }
   @keyframes read-lift {
     0%, 30% { transform: rotate(0deg); opacity: 1; }
-    42% { transform: rotate(-16deg); opacity: 1; }
-    44.5% { transform: rotate(-16deg); opacity: 1; }
-    45% { transform: rotate(0deg); opacity: 0; }
+    42% { transform: rotate(12deg); opacity: 1; }
+    42.5% { transform: rotate(0deg); opacity: 0; }
     93% { transform: rotate(0deg); opacity: 0; }
     100% { transform: rotate(0deg); opacity: 1; }
   }
   @keyframes read-torn {
-    0%, 44.5% { opacity: 0; transform: translate(89px, 36px) rotate(-30deg); }
-    45% { opacity: 1; transform: translate(89px, 36px) rotate(-30deg); }
-    64% { opacity: 1; transform: translate(89px, 37px) rotate(-14deg); }
-    68% { opacity: 1; transform: translate(89px, 38px) rotate(-34deg); }
-    72% { opacity: 1; transform: translate(89px, 37px) rotate(-12deg); }
-    76% { opacity: 1; transform: translate(89px, 38px) rotate(-30deg); }
-    82% { opacity: 1; transform: translate(89px, 39px) rotate(-18deg); }
-    100% { opacity: 1; transform: translate(100px, 92px) rotate(220deg); }
+    0%, 42% { opacity: 0; transform: translate(86px, 37px) rotate(-20deg); }
+    42.5% { opacity: 1; transform: translate(86px, 37px) rotate(-20deg); }
+    62% { opacity: 1; transform: translate(86px, 38px) rotate(-8deg); }
+    67% { opacity: 1; transform: translate(86px, 38px) rotate(-30deg); }
+    72% { opacity: 1; transform: translate(86px, 38px) rotate(-8deg); }
+    77% { opacity: 1; transform: translate(86px, 38px) rotate(-26deg); }
+    84% { opacity: 1; transform: translate(86px, 39px) rotate(-14deg); }
+    100% { opacity: 1; transform: translate(96px, 92px) rotate(220deg); }
   }
 
   /* side-on dog for the awards dropdown: leans over the edge and reaches a paw down to tap the arrow */
