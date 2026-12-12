@@ -5,6 +5,7 @@
 :root {
   /* neutral greys (no blue tint) */
   --bg: #0a0a0a;
+  --card-bg: #0a0a0a;
   --fg: #fafafa;
   --body: #d4d4d4;
   --muted: #a3a3a3;
@@ -32,7 +33,9 @@
 }
 
 :root[data-theme='light'] {
-  --bg: #ffffff;
+  /* soft off-white page with pure white cards on top */
+  --bg: #fafafa;
+  --card-bg: #ffffff;
   --fg: #09090b;
   --body: #3f3f46;
   --muted: #52525b;
@@ -203,6 +206,7 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
+  background: var(--card-bg);
   box-shadow: var(--card-shadow);
 }
 @media (min-width: 420px) { .card { padding: 28px; } }
@@ -307,7 +311,7 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
   .popover-fallback { display: inline-flex; }
   .award-link button.btn, .modal { display: none; }
 }
-.modal { width: min(960px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--fg); overflow: auto; overscroll-behavior: contain; }
+.modal { width: min(960px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg); color: var(--fg); overflow: auto; overscroll-behavior: contain; }
 .modal::backdrop { background: rgb(0 0 0 / 0.65); }
 body:has(.modal:popover-open) { overflow: hidden; }
 .modal-inner { display: grid; gap: 20px; padding: 0 20px 24px; }
