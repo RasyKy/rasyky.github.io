@@ -267,7 +267,11 @@
   .read[data-pose='eat'] .eyes { animation: read-eyes 4.8s step-end infinite; }
   .read[data-pose='eat'] .shut { animation: read-shut 4.8s step-end infinite; }
   .read[data-pose='eat'] .mouth { opacity: 1; }
-  .tag { position: absolute; right: -4px; top: -30px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  /* speech bubble with a pointed tail aimed down at the pile */
+  .tag { position: absolute; right: -2px; top: -31px; padding: 4px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--fg); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .tag::before, .tag::after { content: ''; position: absolute; clip-path: polygon(0 0, 100% 0, 78% 100%); }
+  .tag::before { right: 19px; bottom: -15px; width: 14px; height: 16px; background: var(--border); }
+  .tag::after { right: 20.5px; bottom: -13px; width: 11px; height: 14px; background: var(--bg); }
   .read:has(.pile:hover) .tag, .read:focus-visible .tag { opacity: 1; }
   .read[data-bark] .tag { opacity: 0; }
 /* /scene-css */
@@ -641,7 +645,8 @@
         const now = performance.now();
         if (!pointer || now < coolUntil) return;
         for (const s of stops) {
-          if (s.f < 0.85 || s.busy) continue;
+          // the corgi is busy with its homework (and you hover its pile to read the label), so it never barks on its own
+          if (s.id === 'edu' || s.f < 0.85 || s.busy) continue;
           const r = s.dog.getBoundingClientRect();
           if (Math.hypot(pointer.clientX - (r.left + s.w / 2), pointer.clientY - (r.top + s.h / 2)) > 140) continue;
           coolUntil = now + 6000;
