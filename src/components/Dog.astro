@@ -508,8 +508,13 @@
       const vh = innerHeight;
       const sy = scrollY;
       const t = s.y + s.h - sy;
-      const gate = clamp((sy - 50) / 80);
-      let f = clamp((0.75 * vh - t) / (0.15 * vh)) * (1 - clamp((0.4 * vh - t) / (0.15 * vh)));
+      // starts reacting on the first bit of scroll
+      const gate = clamp(sy / 40);
+      // rises as soon as the ledge comes up from the bottom of the screen, stays up while the
+      // section is in view, and ducks only as the ledge nears the top (under the sticky nav)
+      const rise = clamp((0.98 * vh - t) / (0.12 * vh));
+      const duck = clamp((0.24 * vh - t) / (0.12 * vh));
+      let f = rise * (1 - duck);
       if (s.id === 'more' && t > s.h && t < vh - 30) {
         // the page ends before this ledge can reach the middle, so also rise over the last stretch of scroll
         const left = document.documentElement.scrollHeight - (sy + vh);
