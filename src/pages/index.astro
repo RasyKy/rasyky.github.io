@@ -35,6 +35,18 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
       </div>
     </section>
 
+    <section class="section" aria-labelledby="skills">
+      <h2 id="skills">skills</h2>
+      <dl class="card skills">
+        {skills.map((s) => (
+          <div class="skill-row">
+            <dt>{s.group}</dt>
+            <dd><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
     <section class="section" aria-labelledby="education">
       <h2 id="education">education</h2>
       <ul class="grid cert-list one-col">
@@ -70,18 +82,6 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
           </li>
         ))}
       </ul>
-    </section>
-
-    <section class="section" aria-labelledby="skills">
-      <h2 id="skills">skills</h2>
-      <dl class="card skills">
-        {skills.map((s) => (
-          <div class="skill-row">
-            <dt>{s.group}</dt>
-            <dd><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
-          </div>
-        ))}
-      </dl>
     </section>
 
     <section class="section" aria-labelledby="projects">
