@@ -356,42 +356,34 @@
   .side .ear.b { fill: #6b4226; animation: none; }
   .side .ear.f { fill: #d99a4c; animation: none; }
   .side .head { transform-origin: 50px 32px; }
-  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 2.6s ease-in-out infinite; }
+  .side[data-pose='paw'] .head { transform: rotate(14deg); animation: watch 3.2s ease-in-out infinite; }
   .side[data-pose='paw'] .eyes { transform: translateY(1.2px); animation: none; }
   .arm { position: absolute; left: 37.5px; top: 38px; width: 9px; height: calc(var(--reach, 26px) + 6px); display: none; pointer-events: none; opacity: clamp(0, calc((var(--f) - 0.85) * 12), 1); }
-  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: claw 2.6s ease-in-out infinite; }
-  .side[data-pose='paw'] .leg::after { animation: curl 2.6s ease-in-out infinite; }
+  .side[data-pose='paw'] .arm { display: block; transform-origin: 50% 0; animation: claw 3.2s ease-in-out infinite; }
+  .side[data-pose='paw'] .leg::after { animation: curl 3.2s ease-in-out infinite; }
   .leg { display: block; position: relative; width: 9px; height: 100%; border-radius: 4.5px 4.5px 0 0; background: #d9993f; }
   .leg::after { content: ''; position: absolute; left: -2px; bottom: -4px; width: 13px; height: 11px; border-radius: 7px; background: #fff1d6; transform-origin: 50% 20%; }
   @keyframes wag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
-  /* clawing at the arrow: wind up, strike, drag back across it, pause, then two quick taps, rest */
+  /* a lazy, curious paw: lowers onto the arrow's tip, scratches at it a few times, lifts and rests */
   @keyframes claw {
-    0% { transform: translateY(-6px) rotate(-8deg); }
-    10% { transform: translateY(-8px) rotate(-16deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
-    15% { transform: translateY(0) rotate(12deg); animation-timing-function: ease-out; }
-    24% { transform: translateY(1px) rotate(2deg); }
-    34% { transform: translateY(0) rotate(0deg); }
-    44% { transform: translateY(-7px) rotate(-12deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
-    49% { transform: translateY(0) rotate(7deg); animation-timing-function: ease-out; }
-    54% { transform: translateY(-4px) rotate(-5deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
-    58% { transform: translateY(0) rotate(9deg); animation-timing-function: ease-out; }
-    66% { transform: translateY(1px) rotate(-1deg); }
-    82%, 100% { transform: translateY(-6px) rotate(-8deg); }
+    0% { transform: translateY(-5px) rotate(-5deg); }
+    20% { transform: translateY(0) rotate(2deg); }
+    30% { transform: translateY(0.5px) rotate(-2.5deg); }
+    40% { transform: translateY(0) rotate(2.5deg); }
+    50% { transform: translateY(0.5px) rotate(-2.5deg); }
+    62% { transform: translateY(-2px) rotate(0deg); }
+    76%, 100% { transform: translateY(-5px) rotate(-5deg); }
   }
-  /* the paw spreads on each strike and curls as it pulls back */
+  /* the paw curls a little as it scratches */
   @keyframes curl {
-    0%, 10%, 44%, 54% { transform: rotate(10deg) scale(0.92); }
-    15%, 49%, 58% { transform: rotate(-8deg) scale(1.08, 0.92); }
-    24%, 66% { transform: rotate(4deg) scale(1); }
-    82%, 100% { transform: rotate(10deg) scale(0.92); }
+    0%, 76%, 100% { transform: rotate(6deg) scale(0.96); }
+    20%, 40% { transform: rotate(-3deg) scale(1.04, 0.97); }
+    30%, 50% { transform: rotate(3deg) scale(1); }
   }
   /* the head follows the paw */
   @keyframes watch {
-    0%, 10% { transform: rotate(11deg); }
-    15%, 34% { transform: rotate(17deg); }
-    44% { transform: rotate(13deg); }
-    49%, 66% { transform: rotate(17deg); }
-    82%, 100% { transform: rotate(11deg); }
+    0%, 76%, 100% { transform: rotate(12deg); }
+    20%, 50% { transform: rotate(16deg); }
   }
 
   @media print { .dog { display: none !important; } }
@@ -472,7 +464,8 @@
           const arrow = more.querySelector('summary svg');
           if (arrow) {
             const a = arrow.getBoundingClientRect();
-            x = a.left + a.width / 2 - 42;
+            // the paw lands on the left tip of the chevron, so it never covers the arrow
+            x = a.left + a.width * 0.2 - 42;
             // the chevron is drawn from 9/24 of the icon's height, so aim at the visible stroke
             s.dog.style.setProperty('--reach', `${Math.max(14, Math.round(a.top + a.height * 0.375 - r.top - 3))}px`);
           }
