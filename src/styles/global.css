@@ -3,16 +3,17 @@
 @import '@fontsource/fraunces/latin-800.css';
 
 :root {
-  --bg: #030712;
-  --fg: #f9fafb;
-  --body: #d1d5db;
-  --muted: #9ca3af;
-  --border: #1f2937;
+  /* neutral greys (no blue tint) */
+  --bg: #0a0a0a;
+  --fg: #fafafa;
+  --body: #d4d4d4;
+  --muted: #a3a3a3;
+  --border: #2a2a2a;
   --card-shadow: none;
-  --pill-bg: #1f2937;
-  --pill-fg: #f3f4f6;
-  --btn-bg: #ffffff;
-  --btn-fg: #111827;
+  --pill-bg: #262626;
+  --pill-fg: #f5f5f5;
+  --btn-bg: #fafafa;
+  --btn-fg: #0a0a0a;
   --focus: #93c5fd;
   --gutter: 16px;
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -32,14 +33,14 @@
 
 :root[data-theme='light'] {
   --bg: #ffffff;
-  --fg: #030712;
-  --body: #374151;
-  --muted: #4b5563;
-  --border: #e5e7eb;
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --pill-bg: #f3f4f6;
-  --pill-fg: #111827;
-  --btn-bg: #111827;
+  --fg: #09090b;
+  --body: #3f3f46;
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --pill-bg: #f4f4f5;
+  --pill-fg: #18181b;
+  --btn-bg: #18181b;
   --btn-fg: #ffffff;
   --focus: #1d4ed8;
   color-scheme: light;
