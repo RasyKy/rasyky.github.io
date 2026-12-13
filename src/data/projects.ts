@@ -1,9 +1,19 @@
+// A screen-recording demo. The files are made by scripts/compress-videos.mjs from raw-videos/<name>.mp4:
+// public/videos/<name>.mp4 and public/projects/<name>-poster.webp. A video whose files do not exist yet is
+// simply left out of the page, so you can list them here before you have recorded them.
+export interface Video {
+  label: string;
+  src: string;
+  poster: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
   description: string;
   tags: string[];
   links: { label: 'Source' | 'Website'; href: string }[];
+  videos?: Video[];
 }
 
 export const links = {
@@ -19,6 +29,11 @@ export const projects: Project[] = [
     description: 'Pulls student opportunities from Telegram; AI reads flyers, filters, tags and translates them to Khmer.',
     tags: ['Next.js', 'React Native', 'Supabase', 'Python', 'Gemini API'],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/Student-Opportunity-Finder' }],
+    videos: [
+      { label: 'student app', src: '/videos/sof-student-app.mp4', poster: '/projects/sof-student-app-poster.webp' },
+      { label: 'admin portal', src: '/videos/sof-admin-portal.mp4', poster: '/projects/sof-admin-portal-poster.webp' },
+      { label: 'organizer portal', src: '/videos/sof-organizer-portal.mp4', poster: '/projects/sof-organizer-portal-poster.webp' },
+    ],
   },
   {
     slug: 'khbnb',

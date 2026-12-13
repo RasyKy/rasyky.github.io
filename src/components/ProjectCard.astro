@@ -1,7 +1,10 @@
 ---
 import type { Project } from '../data/projects';
+import { playableVideos } from '../data/videos';
 interface Props { project: Project }
 const { project } = Astro.props;
+const videos = playableVideos(project);
+const id = `demo-${project.slug}`;
 ---
 <article class="card">
   <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
@@ -10,8 +13,14 @@ const { project } = Astro.props;
   <ul class="tags">
     {project.tags.map((t) => <li>{t}</li>)}
   </ul>
-  {project.links.length > 0 && (
+  {(project.links.length > 0 || videos.length > 0) && (
     <div class="actions">
+      {videos.length > 0 && (
+        <button class="btn" type="button" data-demo={id} aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          Demo<span class="sr-only"> of {project.title}</span>
+        </button>
+      )}
       {project.links.map((l) => (
         <a class="btn" href={l.href} target="_blank" rel="noopener noreferrer">
           {l.label === 'Source' ? (
@@ -23,5 +32,25 @@ const { project } = Astro.props;
         </a>
       ))}
     </div>
+  )}
+  {videos.length > 0 && (
+    <dialog id={id} class={videos.length > 1 ? 'demo has-tabs' : 'demo'} aria-labelledby={`${id}-title`} style={`--ar:${videos[0].ratio.toFixed(4)}`}>
+      <div class="demo-inner">
+        <div class="demo-bar">
+          <h3 id={`${id}-title`}>{project.title} demo</h3>
+          <button class="modal-close" type="button" data-close aria-label="Close demo" autofocus>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="demo-tabs" role="group" aria-label="Demo videos" hidden={videos.length === 1}>
+          {videos.map((v, i) => (
+            <button type="button" data-src={v.src} data-poster={v.poster} data-ar={v.ratio.toFixed(4)} aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>
+          ))}
+        </div>
+        <div class="demo-stage">
+          <video controls playsinline preload="none"></video>
+        </div>
+      </div>
+    </dialog>
   )}
 </article>
