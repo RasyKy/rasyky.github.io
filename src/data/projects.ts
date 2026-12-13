@@ -127,6 +127,7 @@ export const certificates: Certificate[] = [
     date: 'Sep 2026',
     logo: '/certs/cisco.webp',
     verify: 'https://www.credly.com/badges/94446cef-b7c8-4bc6-8f3b-cabb836269e9/linked_in_profile',
+    file: '/certs/pdf/cisco-ccna-intro-to-networks.pdf',
   },
 ];
 
