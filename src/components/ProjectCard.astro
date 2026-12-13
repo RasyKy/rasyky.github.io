@@ -7,7 +7,14 @@ const videos = playableVideos(project);
 const id = `demo-${project.slug}`;
 ---
 <article class="card">
-  <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
+  {videos.length > 0 ? (
+    <button class="thumb" type="button" data-demo={id} aria-haspopup="dialog" aria-label={`Play the demo of ${project.title}`}>
+      <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
+      <span class="thumb-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+    </button>
+  ) : (
+    <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
+  )}
   <h3>{project.title}</h3>
   <p class="desc">{project.description}</p>
   <ul class="tags">

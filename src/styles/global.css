@@ -336,6 +336,14 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
 .modal::backdrop { background: rgb(0 0 0 / 0.65); }
 body:has(.modal:popover-open), body:has(.demo[open]) { overflow: hidden; }
 
+/* a card thumbnail that opens its demo: the screenshot with a play badge on top */
+.thumb { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; }
+.thumb-play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgb(0 0 0 / 0.6); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28); transition: transform 0.15s, background-color 0.15s; }
+.thumb-play svg { width: 24px; height: 24px; margin-left: 3px; fill: currentColor; }
+.thumb:hover .thumb-play { background: rgb(0 0 0 / 0.78); transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .thumb-play { transition: none; } .thumb:hover .thumb-play { transform: none; } }
+@media print { .thumb-play { display: none; } }
+
 /* demo video dialog. --ar is the video's width / height. The stage is as wide as fits: capped at 960px, never wider than the
    screen, and never so wide that its height would overflow the viewport, which is what shrinks a portrait phone recording. */
 .demo {
