@@ -1,10 +1,21 @@
 ---
 import type { Project } from '../data/projects';
-import { playableVideos } from '../data/videos';
+import { playableImages, playableVideos } from '../data/videos';
 interface Props { project: Project }
 const { project } = Astro.props;
 const videos = playableVideos(project);
+const larges = videos.length === 0 ? playableImages(project) : []; // a demo wins over a bigger picture
+const large = larges[0];
 const id = `demo-${project.slug}`;
+const bigId = `big-${project.slug}`;
+// SMIL helpers: a value that is 0, fades up over 0.25s at `from`, stays 1, fades back down by `to`, then stays 0 for the rest of the loop
+const r = (n: number) => +n.toFixed(4);
+const win = (w: { from: number; to: number }) => {
+  const D = larges.find((i) => i.flow)!.flow!.dur, e = 0.25;
+  return { v: '0;0;1;1;0;0', k: [0, w.from, w.from + e, w.to - e, w.to, D].map((t) => r(t / D)).join(';') };
+};
+const site = project.links.find((l) => l.label === 'Website');
+const withCap = larges.some((i) => i.flow);
 ---
 <article class="card">
   {videos.length > 0 ? (
@@ -12,20 +23,30 @@ const id = `demo-${project.slug}`;
       <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
       <span class="thumb-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
     </button>
+  ) : large ? (
+    <button class="thumb" type="button" data-lightbox={bigId} aria-haspopup="dialog" aria-label={`View a larger image of ${project.title}`}>
+      <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
+    </button>
   ) : (
     <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
   )}
-  <h3>{project.title}</h3>
+  <h3>{project.title}{project.status && <span class="proj-status">{project.status}</span>}</h3>
   <p class="desc">{project.description}</p>
   <ul class="tags">
     {project.tags.map((t) => <li>{t}</li>)}
   </ul>
-  {(project.links.length > 0 || videos.length > 0) && (
+  {(project.links.length > 0 || videos.length > 0 || (large && project.about)) && (
     <div class="actions">
       {videos.length > 0 && (
         <button class="btn" type="button" data-demo={id} aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-          Demo<span class="sr-only"> of {project.title}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{project.about ? (<Fragment set:html={'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'} />) : (<polygon points="6 3 20 12 6 21 6 3"/>)}</svg>
+          {project.about ? 'Details' : 'Demo'}<span class="sr-only"> of {project.title}</span>
+        </button>
+      )}
+      {large && project.about && (
+        <button class="btn" type="button" data-lightbox={bigId} aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+          Details<span class="sr-only"> of {project.title}</span>
         </button>
       )}
       {project.links.map((l) => (
@@ -44,7 +65,7 @@ const id = `demo-${project.slug}`;
     <dialog id={id} class={videos.length > 1 ? 'demo has-tabs' : 'demo'} aria-labelledby={`${id}-title`}>
       <div class="demo-inner">
         <div class="demo-bar">
-          <h3 id={`${id}-title`}>{project.title} demo</h3>
+          <h3 id={`${id}-title`}>{project.title}</h3>
           <button class="modal-close" type="button" data-close aria-label="Close demo" autofocus>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
@@ -57,6 +78,95 @@ const id = `demo-${project.slug}`;
         <div class="demo-stage">
           <video controls playsinline preload="none"></video>
         </div>
+        {project.about && (
+          <div class="about">
+            {site && (
+              <p class="about-live">
+                Try it live: <a href={site.href} target="_blank" rel="noopener noreferrer">{site.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>
+              </p>
+            )}
+            {project.about.map((a) => (
+              <section>
+                <h4>{a.heading}</h4>
+                <p>{a.text}</p>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </dialog>
+  )}
+  {large && (
+    <dialog id={bigId} class={`lightbox${larges.length > 1 ? ' has-tabs' : ''}${withCap ? ' has-cap' : ''}`} aria-labelledby={`${bigId}-title`} style={`--ar:${(large.width / large.height).toFixed(4)}`}>
+      <div class="demo-inner">
+        <div class="demo-bar">
+          <h3 id={`${bigId}-title`}>{project.title}</h3>
+          <button class="modal-close" type="button" data-close aria-label="Close" autofocus>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        {larges.length > 1 && (
+          <div class="demo-tabs" role="group" aria-label="Pictures">
+            {larges.map((im, k) => (
+              <button type="button" data-pic={k} aria-pressed={k === 0 ? 'true' : 'false'}>{im.label}</button>
+            ))}
+          </div>
+        )}
+        <div class="lightbox-stage">
+          {larges.map((im, k) => (
+            <div class="zoom" hidden={k > 0} data-ar={(im.width / im.height).toFixed(4)} style={im.bg ? `background:${im.bg}` : undefined}>
+              <img data-src={im.src} alt={im.alt} width={im.width} height={im.height} />
+              {im.flow && (
+                <svg class="flow" viewBox={im.flow.viewBox} aria-hidden="true" focusable="false">
+                  {im.flow.boxes.map((b) => (
+                    <rect x={b.x} y={b.y} rx="10" width={b.w} height={b.h} fill={b.color} fill-opacity="0.1" stroke={b.color} stroke-width="8" opacity="0">
+                      <animate attributeName="opacity" dur={`${im.flow!.dur}s`} repeatCount="indefinite" values={win(b).v} keyTimes={win(b).k} />
+                    </rect>
+                  ))}
+                  {im.flow.dots.filter((d) => d.trail).map((d) => (
+                    <path d={d.d} fill="none" stroke={d.color} stroke-width="6" stroke-dasharray="14 10" opacity="0">
+                      <animate attributeName="opacity" dur={`${im.flow!.dur}s`} repeatCount="indefinite" values={win({ from: d.from, to: d.to + 1.2 }).v} keyTimes={win({ from: d.from, to: d.to + 1.2 }).k} />
+                    </path>
+                  ))}
+                  {im.flow.dots.map((d) => (
+                    <circle r="16" fill={d.color} stroke="#fff" stroke-width="5" opacity="0">
+                      <animateMotion dur={`${im.flow!.dur}s`} repeatCount="indefinite" path={d.d} calcMode="linear" keyPoints="0;0;1;1" keyTimes={`0;${r(d.from / im.flow!.dur)};${r(d.to / im.flow!.dur)};1`} />
+                      <animate attributeName="opacity" dur={`${im.flow!.dur}s`} repeatCount="indefinite" values={win(d).v} keyTimes={win(d).k} />
+                    </circle>
+                  ))}
+                  {im.flow.badges.map((b) => (
+                    <g opacity="0">
+                      <rect x={b.x} y={b.y} width={b.w} height="50" rx="25" fill={b.color} />
+                      <text x={b.x + b.w / 2} y={b.y + 35} text-anchor="middle" fill="#fff" font-size="30" font-weight="600" font-family="inherit">{b.text}</text>
+                      <animate attributeName="opacity" dur={`${im.flow!.dur}s`} repeatCount="indefinite" values={win(b).v} keyTimes={win(b).k} />
+                    </g>
+                  ))}
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+        {larges.map((im, k) => im.flow && (
+          <div class="flow-cap" data-cap-for={k} data-dur={im.flow.dur} data-caps={JSON.stringify(im.flow.captions)}>
+            <p class="flow-legend" aria-hidden="true"><span style="--c:#2563eb">Normal</span><span style="--c:#dc2626">Suspicious</span><span style="--c:#ea580c">Alert</span><span style="--c:#16a34a">Action taken</span></p>
+            <p class="flow-text"></p>
+          </div>
+        ))}
+        {project.about && (
+          <div class="about">
+            {site && (
+              <p class="about-live">
+                Try it live: <a href={site.href} target="_blank" rel="noopener noreferrer">{site.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>
+              </p>
+            )}
+            {project.about.map((a) => (
+              <section>
+                <h4>{a.heading}</h4>
+                <p>{a.text}</p>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </dialog>
   )}

@@ -5,8 +5,9 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Dog from '../components/Dog.astro';
 import { projects, certificates, education, activities, activityIcons, skills, skillIcons, skillColors } from '../data/projects';
-import { playableVideos } from '../data/videos';
+import { playableImage, playableVideos } from '../data/videos';
 const anyDemo = projects.some((p) => playableVideos(p).length > 0);
+const anyBig = projects.some((p) => playableVideos(p).length === 0 && playableImage(p));
 const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d.images ?? []).map((im: any) => ({ label: im.label, images: [im] }));
 ---
 <Layout>
@@ -27,7 +28,6 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
     <section class="hero">
       <h1>Hi, I'm <span class="name">Ky Rasy.</span></h1>
       <p class="lead">Software Engineering student who builds full&#8209;stack web and mobile apps.</p>
-      <p class="sub">CompTIA Security+ certified.</p>
       <p class="location">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
         Phnom Penh, Cambodia
@@ -179,9 +179,9 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
                               <div class={pn.images.length === 4 ? 'panel-grid quad' : pn.images.length === 3 ? 'panel-grid gallery' : 'panel-grid'}>
                                 {pn.images.map((im) => (
                                   <figure>
-                                    <a class="zoom" href={im.src} target="_blank" rel="noopener noreferrer">
+                                    <div class="zoom">
                                       <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" style={im.position ? `object-position:${im.position}` : undefined} />
-                                    </a>
+                                    </div>
                                   </figure>
                                 ))}
                               </div>
@@ -191,7 +191,7 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
                       </div>
                       <div class="modal-text">
                         <h3 id={`activity-${i}-title`}>{a.detail.heading}</h3>
-                        <p class="modal-meta">{a.detail.meta}</p>
+                        <p class="modal-meta">{a.detail.meta.split(' \u00b7 ').map((part) => <span>{part}</span>)}</p>
                         {a.detail.location && <p class="loc modal-location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>{a.detail.location}</p>}
                         {a.detail.body.map((t) => (
                           <p>
@@ -230,14 +230,41 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
 
   <footer class="footer">
     <div class="column">
-      <p>© 2026 Ky Rasy</p>
+      <p>© 2026 Ky Rasy · No cookies, no tracking.</p>
       <div class="socials"><Socials /></div>
     </div>
   </footer>
   <Dog />
-  {anyDemo && (
+  <dialog id="img-viewer" class="img-viewer" aria-label="Enlarged picture"><img alt="" /></dialog>
+  {(anyDemo || anyBig) && (
     <script is:inline>
-      // Demo videos: the player is only given its video (and poster) when its dialog opens, so nothing downloads on page load.
+      // Demo videos and enlarged thumbnails: nothing is given a source until its dialog opens (or its button is hovered), so nothing downloads on page load.
+      for (const d of document.querySelectorAll('dialog.lightbox')) {
+        const flows = [...d.querySelectorAll('svg.flow')], imgs = [...d.querySelectorAll('img')], pics = [...d.querySelectorAll('.zoom')], tabs = [...d.querySelectorAll('[data-pic]')];
+        const load = () => imgs.forEach((i) => { if (!i.getAttribute('src')) i.src = i.dataset.src; });
+        document.querySelectorAll('[data-lightbox="' + d.id + '"]').forEach((b) => {
+          b.addEventListener('pointerenter', load, { passive: true }); b.addEventListener('focus', load, { passive: true });
+          b.addEventListener('click', () => { load(); d.showModal(); startFlow(); });
+        });
+        // The animation restarts from the beginning each time the dialog opens (this also wakes it up: browsers do not run animations that began while hidden). A caption under the picture follows its clock.
+        const caps = [...d.querySelectorAll('.flow-cap')];
+        let timer;
+        const tick = () => caps.forEach((c, n) => {
+          const t = flows[n].getCurrentTime() % Number(c.dataset.dur), cap = JSON.parse(c.dataset.caps).find((x) => t >= x.from && t < x.to), el = c.querySelector('.flow-text');
+          if (cap && el.textContent !== cap.text) el.textContent = cap.text;
+        });
+        const startFlow = () => { flows.forEach((f) => f.setCurrentTime(0)); clearInterval(timer); if (caps.length) { tick(); timer = setInterval(tick, 150); } };
+        tabs.forEach((t, k) => t.addEventListener('click', () => {
+          caps.forEach((c) => c.classList.toggle('off', Number(c.dataset.capFor) !== k));
+          d.style.setProperty('--ar', pics[k].dataset.ar); // each picture gets a frame of its own shape, so a wide screenshot is not letterboxed
+          d.classList.toggle('has-cap', caps.some((c) => Number(c.dataset.capFor) === k)); // and the caption's room only while that picture has one
+          pics.forEach((p, j) => { p.hidden = j !== k; });
+          tabs.forEach((u) => u.setAttribute('aria-pressed', u === t));
+        }));
+        // the backdrop or the close button close it; the picture itself does nothing when clicked
+        d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+        d.addEventListener('close', () => { clearInterval(timer); imgs.forEach((i) => i.removeAttribute('src')); });
+      }
       for (const d of document.querySelectorAll('dialog.demo')) {
         const v = d.querySelector('video'), s = d.querySelector('.demo-stage'), t = [...d.querySelectorAll('[data-src]')];
         let cur = t[0];
@@ -268,6 +295,23 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
       if (!popup) return;
       for (const img of popup.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) img.loading = 'eager';
     };
+    // Clicking a certificate picture shows it as large as the screen allows, on top of its popup, without
+    // leaving the page. A click anywhere (or Esc) goes back to the popup. The viewer is moved inside the
+    // popup before it opens, so the click that closes it does not count as a click outside the popup.
+    const viewer = document.getElementById('img-viewer') as HTMLDialogElement | null;
+    const big = viewer?.querySelector('img');
+    if (viewer && big) {
+      for (const img of document.querySelectorAll<HTMLImageElement>('.modal .zoom img')) {
+        img.addEventListener('click', () => {
+          img.closest('.modal')?.append(viewer);
+          big.src = img.currentSrc || img.src;
+          big.alt = img.alt;
+          viewer.showModal();
+        });
+      }
+      viewer.addEventListener('click', () => viewer.close());
+      viewer.addEventListener('close', () => big.removeAttribute('src'));
+    }
     for (const btn of document.querySelectorAll('button[popovertarget]:not(.modal-close)')) {
       btn.addEventListener('pointerenter', () => warm(btn), { passive: true });
       btn.addEventListener('focus', () => warm(btn), { passive: true });

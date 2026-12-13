@@ -56,6 +56,9 @@ const CONFIG = {
     blur: [{ x: 18, y: 932, w: 170, h: 26 }],
     crop: { top: 50, bottom: 50 }, // black bars in the recording
   },
+  // Desktop recording, 1920x1080, 67s. Shows only the signed-in browsing, filters and map search; the header shows
+  // the display name "rasy" and no email. The landing page and login are not in this one.
+  khbnb: { posterAt: 1, maxWidth: 1280 }, // dense UI text: 720px looked soft in the 1040px dialog
   'sof-organizer-portal': {
     posterAt: 1,
     crop: { bottom: 96 }, // black bar at the bottom of the recording

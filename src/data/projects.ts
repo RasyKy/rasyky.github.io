@@ -7,6 +7,27 @@ export interface Video {
   poster: string;
 }
 
+// A larger version of a card's thumbnail, shown when the thumbnail is clicked (cards without a demo video).
+// Cards whose file does not exist yet just keep a plain, non-clickable thumbnail.
+export interface Flow {
+  viewBox: string;
+  dur: number;
+  dots: { d: string; from: number; to: number; color: string; trail?: boolean }[]; // a dot travelling along a path
+  boxes: { x: number; y: number; w: number; h: number; from: number; to: number; color: string }[]; // a highlight round a node
+  badges: { x: number; y: number; w: number; text: string; from: number; to: number; color: string }[]; // a short status label
+  captions: { from: number; to: number; text: string }[]; // what is happening, shown under the picture
+}
+
+export interface LargeImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  flow?: Flow; // an animation drawn over the picture, coordinates in `viewBox`; times are in seconds of one loop
+  label?: string; // tab name when a project has several enlarged pictures
+  bg?: string; // fill for the frame around the picture when it is narrower than the frame (a picture with its own white background blends in)
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -14,6 +35,10 @@ export interface Project {
   tags: string[];
   links: { label: 'Source' | 'Website'; href: string }[];
   videos?: Video[];
+  image?: LargeImage;
+  status?: string; // a small badge next to the title, e.g. 'In progress'
+  about?: { heading: string; text: string }[]; // the write-up under the picture in the enlarged view
+  moreImages?: LargeImage[]; // extra pictures shown as tabs next to `image` in the enlarged view
 }
 
 export const links = {
@@ -27,7 +52,12 @@ export const projects: Project[] = [
     slug: 'student-opportunity-finder',
     title: 'Student Opportunity Finder',
     description: 'Pulls student opportunities from Telegram; AI reads flyers, filters, tags and translates them to Khmer.',
-    tags: ['Next.js', 'React Native', 'Supabase', 'Python', 'Gemini API'],
+    tags: ['Next.js', 'React Native', 'Supabase', 'Python', 'LLM API'],
+    about: [
+      { heading: 'What it is', text: 'A platform that gathers student opportunities from Telegram channels in one place, so students do not have to scroll through the channels themselves. It has three parts: a mobile app for students, a portal where organisers post their own opportunities, and an admin portal for managing accounts and content. It was a team project that I led.' },
+      { heading: 'How it works', text: 'A Python scraper collects the posts, including flyer images, and reads the text off the images. Gemini then filters out irrelevant posts, tags the rest and translates them into Khmer. Everything is stored in Supabase. Students browse it in the React Native app, organisers post opportunities directly in the organiser portal once they are verified, and admins manage accounts and content in the admin portal.' },
+      { heading: 'What I did', text: 'I was mainly responsible for the backend: the Telegram scraper, the AI pipeline that reads, filters, tags and translates the posts, and the Supabase database behind all three apps. My teammate built most of the frontend, and I also improved the UI in places.' },
+    ],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/Student-Opportunity-Finder' }],
     videos: [
       { label: 'student app', src: '/videos/sof-student-app.mp4', poster: '/projects/sof-student-app-poster.webp' },
@@ -39,39 +69,161 @@ export const projects: Project[] = [
     slug: 'khbnb',
     title: 'KHbnb',
     description: 'Airbnb-style booking site with Stripe payments, subscriptions and map search.',
-    tags: ['Next.js', 'Stripe', 'Google Maps'],
+    tags: ['Next.js', 'Tailwind CSS', 'Supabase', 'Stripe', 'Google Maps'], // from the repo's package.json
+    about: [
+      { heading: 'What it is', text: 'A booking site for travellers in Cambodia who are looking for a place to stay. Guests search for stays, book and pay online, and the host is notified by email.' },
+      { heading: 'How it works', text: 'Guests search on a Google Maps view that shows each place\'s price in USD, and pay through Stripe. A premium subscription unlocks exclusive discounts and more advanced search filters, such as air conditioning or pet-friendly. Free and premium users get different access.' },
+      { heading: 'What I did', text: 'I designed the interface in Figma and built the frontend of the user portal. I also integrated Stripe payments, built a custom date picker for choosing check-in and check-out dates, and worked on parts of the backend, including the free and premium user roles and the Google Maps search.' },
+    ],
     links: [{ label: 'Source', href: 'https://github.com/sinawatra/KHbnb' }],
+    videos: [
+      { label: 'demo', src: '/videos/khbnb.mp4', poster: '/projects/khbnb-poster.webp' },
+    ],
   },
   {
     slug: 'songsai',
     title: 'SongSai',
+    status: 'In progress',
     description: 'Practise spotting Cambodian scams in simulated Telegram and Messenger chats.',
     tags: ['Next.js', 'TypeScript', 'LLM API'],
-    links: [{ label: 'Source', href: 'https://github.com/RasyKy/songsai' }],
+    about: [
+      { heading: 'What it is', text: 'A rehearsal tool for spotting scams. You chat with a simulated scammer, then get a debrief on what happened and what to do differently. There are three scenarios (a fake job offer, a fake bank fraud call and a fake family-emergency hospital message), in English and Khmer, and it works as a phone-friendly web app.' },
+      { heading: 'How it works', text: 'The scammer\'s lines are written by an LLM, with a scripted fallback for every step so the chat never breaks. Each reply you send is classified (giving away information, asking to verify, stalling or complying) and the conversation moves on accordingly. At the end, the debrief shows the moment that mattered most and what the scammer would have tried next.' },
+      { heading: 'Features', text: 'An always-visible banner that says it is a simulation, no real institutions, links or personal data, card and one-time-code numbers masked before anything is sent to the AI, and chat messages deleted 24 hours after a session ends.' },
+    ],
+    links: [], // the repo is private for now; add a Website link when it is hosted
+    image: {
+      src: '/projects/songsai-large.webp',
+      alt: 'SongSai home page: the headline "Spotting a scam is easy. Saying no under pressure isn\'t.", a Test yourself button, and a phone showing a chat from an unknown contact with the scam tactics Familiarity and Urgency marked.',
+      width: 1600,
+      height: 815,
+    },
   },
   {
     slug: 'verify',
     title: 'Verify',
     description: 'Issue certificates on the blockchain and verify them in under a minute.',
-    tags: ['Nuxt.js', 'Polygon'],
+    tags: ['Nuxt.js', 'Express', 'Supabase', 'Solidity', 'Polygon', 'Sentry', 'Jest'],
+    about: [
+      { heading: 'What it is', text: 'Blockchain-based certificate verification for educational institutions in Cambodia. An institution issues a certificate, the recipient claims it, and anyone, such as an employer or another school, can check it is genuine without an account. It was a university team project with three people.' },
+      { heading: 'How it works', text: 'The institution submits the certificate in an issuer portal. The backend hashes it and writes the hash to a smart contract on Polygon, and the full record is stored in Supabase. The recipient gets a one-time claim link by email. To verify, anyone scans the certificate\'s QR code or opens its link: the backend hashes the stored record again and compares it with the hash on the blockchain.' },
+      { heading: 'What I did', text: 'I built the frontend (the issuer, holder, admin and public verify pages in Nuxt), the security middleware, the CI/CD pipeline and the API docs. My teammates built the API and the smart contract.' },
+    ],
     links: [
       { label: 'Website', href: 'https://verify-delta-ten.vercel.app/' },
       { label: 'Source', href: 'https://github.com/RasyKy/verify' },
     ],
+    image: {
+      src: '/projects/verify-large.webp',
+      alt: 'Verify home page: the headline "Is this certificate real? Find out in seconds.", a box to paste a certificate ID, a Verify button and a Scan QR code option.',
+      width: 1600,
+      height: 815,
+    },
   },
   {
     slug: 'soc-lab',
     title: 'SOC Lab',
-    description: 'Cloud-hosted SOC simulator built in an internship: detects attacks and automates response.',
-    tags: ['Wazuh', 'Sysmon', 'Shuffle', 'MITRE ATT&CK'],
+    description: 'Cloud-hosted SOC simulator: detects attacks and automates response.',
+    tags: ['Wazuh', 'Sysmon', 'Shuffle', 'MITRE ATT&CK', 'Docker'],
+    about: [
+      { heading: 'What it is', text: 'CloudGuard, a cloud-hosted security operations centre (SOC) lab I built. It monitors a Windows 11 and an Ubuntu machine for attacks, raises alerts, and responds to some of them automatically.' },
+      { heading: 'How it works', text: 'Wazuh agents (plus Sysmon on Windows) send logs over a Tailscale VPN to a Wazuh server running in Docker on a DigitalOcean droplet. Custom detection rules, mapped to MITRE ATT&CK, catch SSH brute force, privilege escalation, file changes and port scans. Each alert starts a Shuffle (SOAR) playbook: file hashes are checked on VirusTotal, attacking IPs are scored on AbuseIPDB and blocked by Fail2ban, and alerts go to Telegram.' },
+      { heading: 'Features', text: 'Setting up and hardening the cloud server (a DigitalOcean droplet), custom Wazuh detection rules mapped to MITRE ATT&CK, file integrity monitoring, four automated response playbooks (malware, SSH brute force, privilege escalation and port scans), file-hash and IP reputation checks, automatic IP blocking and real-time Telegram alerts.' },
+      { heading: 'A mistake I learned from', text: 'A firewall change once locked me out of the cloud server, and I had to recover access to it.' },
+    ],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/SOC-Lab' }],
+    image: {
+      src: '/projects/soc-lab-large.webp',
+      alt: 'Architecture of the SOC lab: Windows 11 and Ubuntu endpoints with Wazuh agents send logs to Wazuh on a DigitalOcean droplet, which passes alerts to Shuffle. Shuffle checks file hashes with VirusTotal and IP reputation with AbuseIPDB and sends instant alerts to Telegram. Fail2ban, also on the droplet, blocks attacking IPs.',
+      bg: '#fff',
+      width: 1600,
+      height: 960,
+      label: 'Architecture',
+      flow: {
+        viewBox: '0 0 2200 1320',
+        dur: 30,
+        dots: [
+          { d: 'M500 620H660V300H840', from: 0.5, to: 2.3, color: '#2563eb' },
+          { d: 'M500 620H660V300H840', from: 1.3, to: 3.1, color: '#2563eb' },
+          { d: 'M500 620H660V300H840', from: 7.4, to: 9.2, color: '#dc2626' },
+          { d: 'M500 620H660V300H840', from: 8.0, to: 9.8, color: '#dc2626' },
+          { d: 'M1080 400V640', from: 10.4, to: 11.6, color: '#ea580c' },
+          { d: 'M1320 740H1720', from: 12.6, to: 14.0, color: '#ea580c' },
+          { d: 'M1250 840V1040', from: 14.4, to: 15.6, color: '#dc2626', trail: true },
+          { d: 'M1320 740H1560V1010H1720', from: 14.6, to: 16.2, color: '#ea580c' },
+          { d: 'M500 620H660V300H840', from: 20.0, to: 21.8, color: '#dc2626' },
+          { d: 'M500 620H660V300H840', from: 20.6, to: 22.4, color: '#dc2626' },
+          { d: 'M1080 400V640', from: 22.8, to: 24.0, color: '#ea580c' },
+          { d: 'M1320 740H1560V470H1720', from: 24.8, to: 26.2, color: '#ea580c' },
+          { d: 'M1320 740H1560V1010H1720', from: 26.8, to: 28.0, color: '#ea580c' },
+        ],
+        boxes: [
+          { x: 840, y: 200, w: 480, h: 200, from: 2.5, to: 5.5, color: '#2563eb' },
+          { x: 110, y: 680, w: 340, h: 160, from: 6.2, to: 8.4, color: '#dc2626' },
+          { x: 840, y: 200, w: 480, h: 200, from: 9.4, to: 11.2, color: '#dc2626' },
+          { x: 840, y: 640, w: 480, h: 200, from: 11.7, to: 13.6, color: '#ea580c' },
+          { x: 1720, y: 670, w: 400, h: 140, from: 14.0, to: 16.4, color: '#dc2626' },
+          { x: 840, y: 1040, w: 480, h: 120, from: 15.6, to: 17.4, color: '#16a34a' },
+          { x: 1720, y: 940, w: 400, h: 140, from: 16.2, to: 18.0, color: '#16a34a' },
+          { x: 60, y: 320, w: 440, h: 600, from: 18.8, to: 21.0, color: '#dc2626' },
+          { x: 840, y: 200, w: 480, h: 200, from: 22.0, to: 23.8, color: '#dc2626' },
+          { x: 840, y: 640, w: 480, h: 200, from: 24.1, to: 25.8, color: '#ea580c' },
+          { x: 1720, y: 400, w: 400, h: 140, from: 26.2, to: 28.2, color: '#dc2626' },
+          { x: 1720, y: 940, w: 400, h: 140, from: 28.0, to: 29.7, color: '#16a34a' },
+        ],
+        badges: [
+          { x: 840, y: 135, w: 480, text: 'No rule matched', from: 2.6, to: 5.5, color: '#64748b' },
+          { x: 110, y: 850, w: 340, text: 'Failed SSH logins', from: 6.4, to: 8.6, color: '#dc2626' },
+          { x: 840, y: 135, w: 480, text: 'Rule fired: brute force', from: 9.5, to: 11.5, color: '#dc2626' },
+          { x: 840, y: 850, w: 330, text: 'Playbook started', from: 11.8, to: 13.8, color: '#ea580c' },
+          { x: 1720, y: 822, w: 400, text: 'IP is malicious', from: 14.1, to: 16.5, color: '#dc2626' },
+          { x: 840, y: 1172, w: 480, text: 'IP blocked', from: 15.7, to: 17.5, color: '#16a34a' },
+          { x: 1720, y: 1092, w: 400, text: 'Alert sent', from: 16.3, to: 18.1, color: '#16a34a' },
+          { x: 60, y: 935, w: 440, text: 'Suspicious new file', from: 18.9, to: 21.1, color: '#dc2626' },
+          { x: 840, y: 135, w: 480, text: 'Rule fired: file change', from: 22.1, to: 24.0, color: '#dc2626' },
+          { x: 840, y: 850, w: 330, text: 'Playbook started', from: 24.2, to: 26.0, color: '#ea580c' },
+          { x: 1720, y: 552, w: 400, text: 'Known malware', from: 26.3, to: 28.3, color: '#dc2626' },
+          { x: 1720, y: 1092, w: 400, text: 'Alert sent', from: 28.1, to: 29.8, color: '#16a34a' },
+        ],
+        captions: [
+          { from: 0, to: 6.1, text: 'Normal activity: both machines send logs to Wazuh, which checks them against its detection rules. Nothing matches, so nothing happens.' },
+          { from: 6.1, to: 9.3, text: 'Attack 1, SSH brute force: someone hammers the Ubuntu machine with failed logins. Every attempt is logged and sent to Wazuh.' },
+          { from: 9.3, to: 11.7, text: 'Wazuh sees 10 or more failures within 60 seconds, so its custom rule fires and raises an alert.' },
+          { from: 11.7, to: 14.0, text: 'The alert starts a Shuffle playbook, which looks up the attacker\'s IP on AbuseIPDB.' },
+          { from: 14.0, to: 18.5, text: 'The IP comes back malicious, so Fail2ban blocks it and an alert is sent to Telegram.' },
+          { from: 18.5, to: 22.0, text: 'Attack 2, malware: a suspicious file appears on an endpoint. File monitoring records its hash and sends it to Wazuh.' },
+          { from: 22.0, to: 24.8, text: 'Wazuh flags the file change and raises an alert, which starts another Shuffle playbook.' },
+          { from: 24.8, to: 30, text: 'Shuffle checks the file\'s hash on VirusTotal. It is known malware, so an alert goes to Telegram.' },
+        ],
+      },
+    },
+    moreImages: [
+      {
+        src: '/projects/soc-lab-dashboard.webp',
+        alt: 'Wazuh dashboard overview: one active and two disconnected agents, and alert counts for the last 24 hours: 0 critical, 13 high, 42 medium and 3,632 low severity.',
+        width: 1101,
+        height: 483,
+        label: 'Dashboard',
+      },
+    ],
   },
   {
     slug: 'csa-ops',
     title: 'CSA-OPS',
-    description: 'Security operations platform that detects, triages with AI and responds to alerts.',
-    tags: ['TypeScript', 'LLM API'],
+    description: 'Custom-built SIEM that detects attacks, triages alerts with AI and responds automatically.',
+    tags: ['Python', 'FastAPI', 'Next.js', 'Elasticsearch', 'Kafka', 'LLM API'],
+    about: [
+      { heading: 'What it is', text: 'A custom-built SIEM (security monitoring system) with automated response and AI-assisted triage, tested against attack scenarios we wrote ourselves. It was a two-person team project that I led. The attack scripts are harmless simulations that produce realistic Windows logs without doing anything malicious.' },
+      { heading: 'How it works', text: 'Sysmon logs from a Windows machine flow through Kafka into Elasticsearch. Detection rules mapped to MITRE ATT&CK (such as LSASS access, encoded PowerShell and lateral movement) turn them into alerts, and related alerts are grouped into incidents. An LLM then reads each incident and proposes a verdict: true positive, false positive or needs review. Separately, a response engine acts on the incident: it can kill a process, block an IP, quarantine a file or isolate the host.' },
+      { heading: 'What I did', text: 'I built the response side: the FastAPI backend, the response engine and agent, the AI triage, and the Next.js dashboard. Response is dry-run by default, there is a kill switch, and every action can be undone. The AI can only suggest. It never triggers a response itself.' },
+    ],
     links: [{ label: 'Source', href: 'https://github.com/RasyKy/csa-ops' }],
+    image: {
+      src: '/projects/csa-ops-large.webp',
+      alt: 'CSA-OPS overview dashboard in practice mode: 8 open incidents (7 high, 1 low), the newest incidents with AI verdicts such as likely true positive, and totals for alerts and incidents.',
+      width: 1600,
+      height: 781,
+    },
   },
 ];
 
@@ -197,14 +349,14 @@ export const activities: Activity[] = [
   {
     icon: 'satellite',
     title: 'Cambodian Representative',
-    event: 'Space Science School (ASEAN program by GISTDA and the U.S. Mission to Thailand)', year: '2023',
+    event: 'Space Science School, by GISTDA and the U.S. Mission to Thailand', year: '2023',
     location: 'Chonburi, Thailand',
     detail: {
       heading: 'Space Science School 2023',
-      meta: 'Apr 24\u201328, 2023',
+      meta: 'Apr 24\u201328, 2023 \u00b7 Organised by GISTDA and the U.S. Mission to Thailand',
       location: 'Space Krenovation Park, Chonburi, Thailand',
       body: [
-        'Selected to represent Cambodia at a five-day ASEAN program run by GISTDA and the U.S. Mission to Thailand.',
+        'Selected to represent Cambodia at a five-day ASEAN space science program.',
         'Covered satellite systems and development, spacecraft operation, and Earth observation applications for disaster resilience and ecosystem sustainability.',
         "Lectures from NASA, JAXA, Airbus and KARI engineers, plus a site visit to GISTDA's ground control and satellite facilities.",
       ],
@@ -222,15 +374,17 @@ export const activities: Activity[] = [
   {
     icon: 'bot',
     title: 'Robotics Cambodia 2023',
-    event: 'STEM Education Organization for Cambodia',
+    event: 'Organised by STEM Education Organization for Cambodia',
     year: '2023',
+    location: 'Phnom Penh, Cambodia',
     points: [
-      'Competitor: Robo Genius (Senior), silver medal',
+      'Competitor: Robo Genius (Senior), Silver Medal',
       'Coached other participants',
     ],
     detail: {
       heading: 'Robotics Cambodia 2023',
       meta: 'Dec 16, 2023 \u00b7 Organised by STEM Education Organization for Cambodia',
+      location: 'Phnom Penh, Cambodia',
       body: [
         'Competed in Robo Genius (Senior) and won the silver medal.',
         'Also coached participants in other challenges.',
@@ -264,13 +418,15 @@ export const activities: Activity[] = [
   {
     icon: 'recycle',
     title: 'Bronze Medal (3rd place)',
-    event: 'National Youth Creative Competition, STEM',
+    event: 'National Youth Creative Competition, by MoEYS',
     year: '2022',
+    location: 'Siem Reap, Cambodia',
     detail: {
       heading: 'National Youth Creative Competition 2022',
-      meta: 'Nov 2022 \u00b7 Theme: STEM and the environment',
+      meta: 'Nov 2022 \u00b7 Organised by the Ministry of Education, Youth and Sport (MoEYS) \u00b7 Theme: STEM and the environment',
+      location: 'Siem Reap, Cambodia',
       body: [
-        'Won the bronze medal at a national youth creative competition organised by the Youth Department of the Ministry of Education, Youth and Sport.',
+        'Won the bronze medal at a national youth creative competition run by the Youth Department of MoEYS.',
         'Represented Battambang against teams from provinces across Cambodia. The theme was "STEM and the environment".',
         'Our project was a prototype smart recycling bin that aimed to sort waste into plastic, cans and other trash. I built the software and electronics: an ESP8266 with servos, a metal detector and an IR sensor that sent data to a Firebase dashboard (HTML and CSS). The 3D model of the bin is by my teammate, San Vireakboth. I also built the AIR-B Android app in [MIT App Inventor](https://appinventor.mit.edu/), a drag-and-drop tool, so no hand-written code.',
       ],
@@ -334,12 +490,12 @@ export const activities: Activity[] = [
   {
     icon: 'leaf',
     title: 'Gold Medal',
-    event: 'Global Natural History Day',
+    event: 'Global Natural History Day, by the Behring Global Educational Foundation',
     year: '2019',
     location: 'Shanghai, China',
     detail: {
       heading: 'Global Natural History Day 2019',
-      meta: 'Jul 18\u201326, 2019',
+      meta: 'Jul 18\u201326, 2019 \u00b7 Organised by the Behring Global Educational Foundation',
       location: 'Shanghai, China',
       body: [
         'Won a gold medal at Global Natural History Day 2019, an international youth natural science competition held in Shanghai.',
@@ -374,16 +530,17 @@ export const activities: Activity[] = [
   {
     icon: 'circuit-board',
     title: 'Participant',
-    event: 'Asia Math Engineering Challenge (Best Performance, culture show)',
+    event: 'Asia Math Engineering Challenge, by Nullspace Robotics',
     year: '2019',
     location: 'Singapore',
+    points: ['Won Best Performance at the culture show'],
     detail: {
       heading: 'Asia Math Engineering Challenge 2019',
-      meta: 'Jul 18\u201322, 2019',
+      meta: 'Jul 18\u201322, 2019 \u00b7 Organised by Nullspace Robotics with Youth Ambassadors',
       location: 'Singapore',
       body: [
-        'Took part in the Asia Math and Engineering Challenge in Singapore, organised with Youth Ambassadors and Nullspace. Competed in the engineering challenge using Arduino, my first hands-on electronics experience.',
-        'My team won Best Performance at the culture show held alongside the program, and we received the Youth Ambassadors Best Performance medal.',
+        'Took part in the Asia Math and Engineering Challenge in Singapore. Competed in the engineering challenge using Arduino, my first hands-on electronics experience.',
+        'Won Best Performance at the culture show held alongside the program, and received the Youth Ambassadors Best Performance medal.',
       ],
       images: [
         {
@@ -402,19 +559,18 @@ export const activities: Activity[] = [
 export const skills: { group: string; items: string[] }[] = [
   { group: 'Languages', items: ['TypeScript', 'JavaScript', 'Python'] },
   { group: 'Web & mobile', items: ['Next.js', 'React', 'React Native', 'Nuxt.js'] },
-  { group: 'Backend & data', items: ['Express', 'FastAPI', 'PostgreSQL', 'Supabase'] },
-  { group: 'DevOps & testing', items: ['Docker', 'GitHub Actions', 'Sentry', 'Jest'] },
+  { group: 'Backend & data', items: ['Node.js', 'FastAPI', 'PostgreSQL', 'Supabase'] },
+  { group: 'Tools', items: ['Docker', 'Sentry', 'Jest'] },
   { group: 'Security', items: ['Wazuh (SIEM)', 'Shuffle (SOAR)', 'Elasticsearch'] },
 ];
 
 // Brand logos for the skills (Simple Icons, CC0, 24x24 paths).
-// Skills without an official logo there (Wazuh, Shuffle) show as text only.
+// Wazuh and Shuffle are not in Simple Icons, so their marks come from their own open-source repositories (redrawn to the same 24x24 box).
 export const skillIcons: Record<string, string> = {
-  'Express': 'M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z',
+  'Node.js': 'M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z',
   'FastAPI': 'M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896',
   'PostgreSQL': 'M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z',
   'Docker': 'M20.5 5A2.5 2.5 0 0 0 18 7.5 2.5 2.5 0 0 0 15.5 5H12v2a3 3 0 0 0 3 3h1.5v1.5H15A4.5 4.5 0 0 1 10.5 7V5H4a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h11a4 4 0 0 0 4-4v-5h2a3 3 0 0 0 3-3V5Z',
-  'GitHub Actions': 'M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z',
   'Sentry': 'M13.91 2.505c-.873-1.448-2.972-1.448-3.844 0L6.904 7.92a15.478 15.478 0 0 1 8.53 12.811h-2.221A13.301 13.301 0 0 0 5.784 9.814l-2.926 5.06a7.65 7.65 0 0 1 4.435 5.848H2.194a.365.365 0 0 1-.298-.534l1.413-2.402a5.16 5.16 0 0 0-1.614-.913L.296 19.275a2.182 2.182 0 0 0 .812 2.999 2.24 2.24 0 0 0 1.086.288h6.983a9.322 9.322 0 0 0-3.845-8.318l1.11-1.922a11.47 11.47 0 0 1 4.95 10.24h5.915a17.242 17.242 0 0 0-7.885-15.28l2.244-3.845a.37.37 0 0 1 .504-.13c.255.14 9.75 16.708 9.928 16.9a.365.365 0 0 1-.327.543h-2.287c.029.612.029 1.223 0 1.831h2.297a2.206 2.206 0 0 0 1.922-3.31z',
   'Jest': 'M22.251 11.82a3.117 3.117 0 0 0-2.328-3.01L22.911 0H8.104L11.1 8.838a3.116 3.116 0 0 0-2.244 2.988c0 1.043.52 1.967 1.313 2.536a8.279 8.279 0 0 1-1.084 1.244 8.14 8.14 0 0 1-2.55 1.647c-.834-.563-1.195-1.556-.869-2.446a3.11 3.11 0 0 0-.91-6.08 3.117 3.117 0 0 0-3.113 3.113c0 .848.347 1.626.903 2.182-.048.097-.097.195-.146.299-.465.959-.993 2.043-1.195 3.259-.403 2.432.257 4.384 1.849 5.489A5.093 5.093 0 0 0 5.999 24c1.827 0 3.682-.917 5.475-1.807 1.279-.632 2.599-1.292 3.898-1.612.48-.118.98-.187 1.508-.264 1.07-.153 2.175-.312 3.168-.89a4.482 4.482 0 0 0 2.182-3.091c.174-.994 0-1.994-.444-2.87.298-.48.465-1.042.465-1.647zm-1.355 0c0 .965-.785 1.75-1.75 1.75a1.753 1.753 0 0 1-1.085-3.126l.007-.007c.056-.042.118-.084.18-.125 0 0 .008 0 .008-.007.028-.014.055-.035.083-.05.007 0 .014-.006.021-.006.028-.014.063-.028.097-.042.035-.014.07-.027.098-.041.007 0 .013-.007.02-.007.028-.007.056-.021.084-.028.007 0 .02-.007.028-.007.034-.007.062-.014.097-.02h.007l.104-.022c.007 0 .02 0 .028-.007.028 0 .055-.007.083-.007h.035c.035 0 .07-.007.111-.007h.09c.028 0 .05 0 .077.007h.014c.055.007.111.014.167.028a1.766 1.766 0 0 1 1.396 1.723zM10.043 1.39h10.93l-2.509 7.4c-.104.02-.208.055-.312.09l-2.64-5.385-2.648 5.35c-.104-.034-.216-.055-.327-.076l-2.494-7.38zm4.968 9.825a3.083 3.083 0 0 0-.938-1.668l1.438-2.904 1.452 2.967c-.43.43-.743.98-.868 1.605H15.01zm-3.481-1.098c.034-.007.062-.014.097-.02h.02c.029-.008.056-.008.084-.015h.028c.028 0 .049-.007.076-.007h.271c.028 0 .049.007.07.007.014 0 .02 0 .035.007.027.007.048.007.076.014.007 0 .014 0 .028.007l.097.02h.007c.028.008.056.015.083.029.007 0 .014.007.028.007.021.007.049.014.07.027.007 0 .014.007.02.007.028.014.056.021.084.035h.007a.374.374 0 0 1 .09.049h.007c.028.014.056.034.084.048.007 0 .007.007.013.007.028.014.05.035.077.049l.007.007c.083.062.16.132.236.201l.007.007a1.747 1.747 0 0 1 .48 1.209 1.752 1.752 0 0 1-3.502 0 1.742 1.742 0 0 1 1.32-1.695zm-6.838-.049c.966 0 1.751.786 1.751 1.751s-.785 1.751-1.75 1.751-1.752-.785-1.752-1.75.786-1.752 1.751-1.752zm16.163 6.025a3.07 3.07 0 0 1-1.508 2.133c-.758.438-1.689.577-2.669.716a17.29 17.29 0 0 0-1.64.291c-1.445.355-2.834 1.05-4.182 1.717-1.724.854-3.35 1.66-4.857 1.66a3.645 3.645 0 0 1-2.154-.688c-1.529-1.056-1.453-3.036-1.272-4.12.167-1.015.632-1.966 1.077-2.877.028-.055.049-.104.077-.16.152.056.312.098.479.126-.264 1.473.486 2.994 1.946 3.745l.264.139.284-.104c1.216-.431 2.342-1.133 3.336-2.071a9.334 9.334 0 0 0 1.445-1.716c.16.027.32.034.48.034a3.117 3.117 0 0 0 3.008-2.327h1.167a3.109 3.109 0 0 0 3.01 2.327c.576 0 1.11-.16 1.57-.43.18.52.236 1.063.139 1.605z',
   'Elasticsearch': 'M13.394 0C8.683 0 4.609 2.716 2.644 6.667h15.641a4.77 4.77 0 0 0 3.073-1.11c.446-.375.864-.785 1.247-1.243l.001-.002A11.974 11.974 0 0 0 13.394 0zM1.804 8.889a12.009 12.009 0 0 0 0 6.222h14.7a3.111 3.111 0 1 0 0-6.222zm.84 8.444C4.61 21.283 8.684 24 13.395 24c3.701 0 7.011-1.677 9.212-4.312l-.001-.002a9.958 9.958 0 0 0-1.247-1.243 4.77 4.77 0 0 0-3.073-1.11z',
@@ -426,14 +582,15 @@ export const skillIcons: Record<string, string> = {
   'React Native': 'M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z',
   'Nuxt.js': 'M13.4642 19.8295h8.9218c.2834 0 .5618-.0723.8072-.2098a1.5899 1.5899 0 0 0 .5908-.5732 1.5293 1.5293 0 0 0 .216-.783 1.529 1.529 0 0 0-.2167-.7828L17.7916 7.4142a1.5904 1.5904 0 0 0-.5907-.573 1.6524 1.6524 0 0 0-.807-.2099c-.2833 0-.5616.0724-.807.2098a1.5904 1.5904 0 0 0-.5907.5731L13.4642 9.99l-2.9954-5.0366a1.5913 1.5913 0 0 0-.591-.573 1.6533 1.6533 0 0 0-.8071-.2098c-.2834 0-.5617.0723-.8072.2097a1.5913 1.5913 0 0 0-.591.573L.2168 17.4808A1.5292 1.5292 0 0 0 0 18.2635c-.0001.2749.0744.545.216.783a1.59 1.59 0 0 0 .5908.5732c.2454.1375.5238.2098.8072.2098h5.6003c2.219 0 3.8554-.9454 4.9813-2.7899l2.7337-4.5922L16.3935 9.99l4.3944 7.382h-5.8586ZM7.123 17.3694l-3.9083-.0009 5.8586-9.8421 2.9232 4.921-1.9572 3.2892c-.7478 1.1967-1.5972 1.6328-2.9163 1.6328z',
   'Supabase': 'M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z',
+  'Wazuh (SIEM)': 'M13.92,14.5L10.95,4.82L8.61,4.82L5.62,14.5L2.68,4.82L0,4.82L4.28,18.9L6.49,18.9L9.77,8.72L13.05,18.9L15.26,18.9L19.54,4.82L16.85,4.82ZM19.57,16.96a2.22,2.22 0 1,0 4.43,0a2.22,2.22 0 1,0 -4.43,0Z',
+  'Shuffle (SOAR)': 'M0 0L0 14.61L4.8 14.61L4.8 4.87L24 4.87L24 0L0 0Z M19.2 9.39L19.2 19.13L0 19.13L0 24L24 24L24 9.39L19.2 9.39Z M14.61 9.39L9.39 9.39L9.39 14.61L14.61 14.61L14.61 9.39Z',
 };
 
-// Official brand colours (Simple Icons). Logos whose brand colour is black or very dark (Next.js, Express, Sentry, Elasticsearch) use the text colour instead so they stay visible in dark mode.
+// Official brand colours (Simple Icons). Logos whose brand colour is black or very dark (Next.js, Sentry, Elasticsearch) use the text colour instead so they stay visible in dark mode.
 export const skillColors: Record<string, string> = {
   'FastAPI': '#009688',
   'PostgreSQL': '#4169E1',
   'Docker': '#6172FF',
-  'GitHub Actions': '#2088FF',
   'Jest': '#C21325',
   'TypeScript': '#3178C6',
   'JavaScript': '#F7DF1E',
@@ -442,4 +599,7 @@ export const skillColors: Record<string, string> = {
   'React Native': '#61DAFB',
   'Nuxt.js': '#00DC82',
   'Supabase': '#3FCF8E',
+  'Node.js': '#5FA04E',
+  'Wazuh (SIEM)': '#007AFF',
+  'Shuffle (SOAR)': '#FF8444',
 };

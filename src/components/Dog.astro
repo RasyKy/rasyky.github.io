@@ -400,6 +400,9 @@
   /* beagle for the awards dropdown: lies along the edge and reaches a paw down to the arrow */
   .dog.side { width: 86px; height: 56px; }
   .side .window, .side .rig { width: 86px; height: 56px; }
+  /* the wagging tail swings past the left edge of the drawing: clip only the bottom (the ledge), not the sides or top */
+  .side .window { overflow: visible; clip-path: inset(-24px -24px 0 -24px); }
+  .side .rig { overflow: visible; }
   .side .body, .side .neck, .side .face { fill: #c98a4b; }
   .side .haunch, .side .limb.far { fill: #b77a3e; }
   .side .saddle { fill: #2b2622; }
@@ -407,6 +410,13 @@
   .side .flop { fill: #7a4a26; }
   .side .tail path { fill: none; stroke: #c98a4b; stroke-width: 4.5; stroke-linecap: round; }
   .side .tail path.tip { stroke: #f7f3ec; }
+  /* light theme: the white paws and tail tip melt into the pale page, so a soft shadow traces the outside of each dog only (all three, to match) */
+  :global(:root[data-theme='light']) .rig { filter: drop-shadow(0 0.5px 1px rgb(0 0 0 / 0.22)) drop-shadow(0 1px 3px rgb(0 0 0 / 0.08)); }
+  /* the paw hanging over the card is pure white on near-white, so it gets a firmer shadow of its own */
+  /* (the shoulder gets none, so it blends into the body; the shadow builds up from the forearm to the paw) */
+  :global(:root[data-theme='light']) .side .leg { filter: drop-shadow(0 0 0.4px rgb(0 0 0 / 0.15)) drop-shadow(0 1px 1.4px rgb(0 0 0 / 0.16)); }
+  :global(:root[data-theme='light']) .side .leg::after { filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 0.4)) drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.16)); }
+  :global(:root[data-theme='light']) .side .sock { filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)); }
   .side .tail { transform-origin: 23px 47px; animation: wag 0.9s ease-in-out infinite; }
   .side .neckg { transform-origin: 64px 58px; transform: rotate(8deg); }
   .side .head { transform-origin: 75px 34px; transform: rotate(16deg); }
