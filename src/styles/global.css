@@ -225,6 +225,8 @@ button.btn { border: 0; font-family: inherit; cursor: pointer; }
   border-radius: 8px;
   background: var(--pill-bg);
 }
+/* a hairline edge, so a pale screenshot does not dissolve into the card */
+article.card > img, article.card > .thumb > img { outline: 1px solid var(--border); outline-offset: -1px; }
 .card h3 { margin: 20px 0 0; font-size: var(--fs-title); line-height: 1.3; color: var(--fg); font-weight: var(--fw-medium); }
 .card .desc { margin-top: 8px; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 20px 0 0; }
