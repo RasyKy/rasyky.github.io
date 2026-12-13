@@ -27,7 +27,7 @@ Nothing downloads until someone opens the dialog and presses play.
 1. Put the screen recordings in `raw-videos/`, named after the video: `sof-student-app.mp4`, `sof-admin-portal.mp4`, ...
    (`raw-videos/` is git-ignored and never published, only the compressed copies are).
 2. Run `node scripts/compress-videos.mjs` (needs `ffmpeg` on the PATH). It writes `public/videos/<name>.mp4`,
-   `public/projects/<name>-poster.webp` and `src/data/video-meta.json`, and prints before/after sizes.
+   and `public/projects/<name>-poster.webp`, and prints before/after sizes.
    Options: `--force`, `--only <name>`, `--poster <name>=<seconds>`.
 3. **Check what the recording shows before publishing.** Emails, account names and URLs on screen end up on the
    internet. Add a `blur` box for each one in the `CONFIG` at the top of the script; it is applied to the published

@@ -41,7 +41,7 @@ const id = `demo-${project.slug}`;
     </div>
   )}
   {videos.length > 0 && (
-    <dialog id={id} class={videos.length > 1 ? 'demo has-tabs' : 'demo'} aria-labelledby={`${id}-title`} style={`--ar:${videos[0].ratio.toFixed(4)}`}>
+    <dialog id={id} class={videos.length > 1 ? 'demo has-tabs' : 'demo'} aria-labelledby={`${id}-title`}>
       <div class="demo-inner">
         <div class="demo-bar">
           <h3 id={`${id}-title`}>{project.title} demo</h3>
@@ -51,7 +51,7 @@ const id = `demo-${project.slug}`;
         </div>
         <div class="demo-tabs" role="group" aria-label="Demo videos" hidden={videos.length === 1}>
           {videos.map((v, i) => (
-            <button type="button" data-src={v.src} data-poster={v.poster} data-ar={v.ratio.toFixed(4)} aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>
+            <button type="button" data-src={v.src} data-poster={v.poster} aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>
           ))}
         </div>
         <div class="demo-stage">

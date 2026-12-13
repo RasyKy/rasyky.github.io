@@ -239,19 +239,19 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
     <script is:inline>
       // Demo videos: the player is only given its video (and poster) when its dialog opens, so nothing downloads on page load.
       for (const d of document.querySelectorAll('dialog.demo')) {
-        const v = d.querySelector('video'), t = [...d.querySelectorAll('[data-src]')];
+        const v = d.querySelector('video'), s = d.querySelector('.demo-stage'), t = [...d.querySelectorAll('[data-src]')];
         let cur = t[0];
         const show = (x) => {
           cur = x; v.pause();
           t.forEach((y) => y.setAttribute('aria-pressed', y === x));
-          d.style.setProperty('--ar', x.dataset.ar);
+          s.style.setProperty('--poster', 'url(' + x.dataset.poster + ')'); // blurred behind the video, fills the sides of a portrait one
           v.poster = x.dataset.poster; v.src = x.dataset.src;
         };
         // the card's thumbnail and its Demo button both open the dialog
         document.querySelectorAll('[data-demo="' + d.id + '"]').forEach((b) => b.addEventListener('click', () => { show(cur); d.showModal(); }));
         t.forEach((x) => x.addEventListener('click', () => show(x)));
         d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-        d.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); });
+        d.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); s.style.removeProperty('--poster'); });
       }
     </script>
   )}

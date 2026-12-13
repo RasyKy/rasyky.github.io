@@ -9,12 +9,11 @@
 // For raw-videos/<slug>.mp4 it writes
 //   public/videos/<slug>.mp4              H.264, no audio, faststart, max 720px wide, max 30fps, under 5 MB
 //   public/projects/<slug>-poster.webp    one still frame, max 720px wide
-//   src/data/video-meta.json              width/height/length, so the page can reserve the right shape
 //
 // Needs ffmpeg and ffprobe on the PATH. raw-videos/ is git-ignored and never copied into public/.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +22,6 @@ const ROOT = join(dirname(SCRIPT), '..');
 const RAW_DIR = join(ROOT, 'raw-videos');
 const VIDEO_DIR = join(ROOT, 'public', 'videos');
 const POSTER_DIR = join(ROOT, 'public', 'projects');
-const META_FILE = join(ROOT, 'src', 'data', 'video-meta.json');
 
 const MAX_WIDTH = 720; // pixels (never upscaled)
 const MAX_FPS = 30;
@@ -37,6 +35,7 @@ const DEFAULT_POSTER_AT = 3; // seconds
 // Per-video settings, keyed by the file name without its extension (raw-videos/<slug>.mp4).
 //   posterAt   seconds into the video for the poster frame (default 3)
 //   maxWidth   overrides MAX_WIDTH for this video
+//   crop       { top, bottom } rows of the ORIGINAL frame to cut off, e.g. black bars baked into a screen recording
 //   blur       boxes to blur in the PUBLISHED copy (and so in its poster). x, y, w, h are pixels of the
 //              ORIGINAL frame. from/to are seconds; leave them out to blur the whole video. The raw file
 //              is never touched.
@@ -55,8 +54,12 @@ const CONFIG = {
   'sof-admin-portal': {
     posterAt: 1,
     blur: [{ x: 18, y: 932, w: 170, h: 26 }],
+    crop: { top: 50, bottom: 50 }, // black bars in the recording
   },
-  'sof-organizer-portal': { posterAt: 1 },
+  'sof-organizer-portal': {
+    posterAt: 1,
+    crop: { bottom: 96 }, // black bar at the bottom of the recording
+  },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -131,6 +134,9 @@ function filterGraph(cfg, info, maxWidth) {
     cur = `o${i}`;
   });
   const post = [];
+  // cut off baked-in black bars (after the blur boxes, so their coordinates still refer to the original frame)
+  const cut = (cfg.crop?.top ?? 0) + (cfg.crop?.bottom ?? 0);
+  if (cut) post.push(`crop=iw:ih-${cut}:0:${cfg.crop?.top ?? 0}`);
   if (info.fps > MAX_FPS + 0.01) post.push(`fps=${MAX_FPS}`);
   post.push(`scale=w='min(${maxWidth},trunc(iw/2)*2)':h=-2:flags=lanczos`, 'format=yuv420p');
   parts.push(`[${cur}]${post.join(',')}[out]`);
@@ -181,7 +187,6 @@ if (!existsSync(RAW_DIR)) {
 mkdirSync(VIDEO_DIR, { recursive: true });
 mkdirSync(POSTER_DIR, { recursive: true });
 
-const meta = existsSync(META_FILE) ? JSON.parse(readFileSync(META_FILE, 'utf8')) : {};
 const files = readdirSync(RAW_DIR)
   .filter((f) => /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f))
   .sort();
@@ -204,7 +209,7 @@ for (const file of files) {
   if (!CONFIG[slug]) console.log(`note: ${slug} has no entry in CONFIG, using the defaults (poster at ${DEFAULT_POSTER_AT}s, no blur).`);
 
   const upToDate =
-    !force && existsSync(out) && existsSync(posterOut) && meta[slug] &&
+    !force && existsSync(out) && existsSync(posterOut) &&
     statSync(out).mtimeMs > Math.max(statSync(src).mtimeMs, scriptTime);
   if (upToDate && posterOverrides[slug] == null) {
     console.log(`skip ${slug} (already up to date, use --force to redo)`);
@@ -225,7 +230,7 @@ for (const file of files) {
       encode(src, out, graph, crf);
     }
   } else {
-    crf = meta[slug].crf ?? START_CRF;
+    crf = START_CRF; // unchanged files are not re-encoded, so the CRF column is only informative
   }
   const outInfo = probe(out);
   const at = posterOverrides[slug] ?? cfg.posterAt ?? DEFAULT_POSTER_AT;
@@ -233,19 +238,10 @@ for (const file of files) {
 
   const rawSize = statSync(src).size;
   const outSize = statSync(out).size;
-  meta[slug] = {
-    width: outInfo.width,
-    height: outInfo.height,
-    duration: Math.round(outInfo.duration * 10) / 10,
-    bytes: outSize,
-    crf,
-  };
   rows.push({ slug, rawSize, outSize, w: outInfo.width, h: outInfo.height, crf, poster: statSync(posterOut).size, at: usedAt, blurred: (cfg.blur ?? []).length });
   console.log('done');
   if (outSize > MAX_BYTES) console.warn(`  warning: ${slug} is still ${mb(outSize)} at CRF ${crf}. Trim the recording or lower maxWidth in CONFIG.`);
 }
-
-writeFileSync(META_FILE, JSON.stringify(meta, null, 2) + '\n');
 
 if (rows.length) {
   console.log('\nvideo'.padEnd(26) + 'before'.padStart(10) + 'after'.padStart(10) + 'saved'.padStart(7) + '  size'.padEnd(12) + 'CRF'.padStart(4) + '  poster'.padEnd(18) + 'blurred');
