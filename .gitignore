@@ -5,3 +5,6 @@ reference/
 CLAUDE.md
 START_HERE.txt
 *.zip
+
+# raw screen recordings: large, may show private details, never published (only the compressed copies in public/videos/ are)
+raw-videos/

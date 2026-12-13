@@ -1,0 +1,23 @@
+{
+  "sof-admin-portal": {
+    "width": 720,
+    "height": 406,
+    "duration": 32.5,
+    "bytes": 282446,
+    "crf": 28
+  },
+  "sof-organizer-portal": {
+    "width": 720,
+    "height": 406,
+    "duration": 69.6,
+    "bytes": 669921,
+    "crf": 28
+  },
+  "sof-student-app": {
+    "width": 572,
+    "height": 1280,
+    "duration": 78.8,
+    "bytes": 2917574,
+    "crf": 28
+  }
+}
