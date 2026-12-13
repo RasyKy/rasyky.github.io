@@ -158,12 +158,12 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
                     </a>
                   )}
                   <div id={`activity-${i}`} class="modal" popover aria-labelledby={`activity-${i}-title`}>
+                    <div class="modal-bar">
+                      <button class="modal-close" type="button" popovertarget={`activity-${i}`} popovertargetaction="hide" aria-label="Close" autofocus>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    </div>
                     <div class="modal-inner">
-                      <div class="modal-bar">
-                        <button class="modal-close" type="button" popovertarget={`activity-${i}`} popovertargetaction="hide" aria-label="Close" autofocus>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                        </button>
-                      </div>
                       <div class="modal-media">
                         <div class="tabs">
                           {panelsOf(a.detail).length > 1 && panelsOf(a.detail).map((pn, k) => (
