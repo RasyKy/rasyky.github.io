@@ -224,7 +224,7 @@ export const activities: Activity[] = [
     year: '2023',
     points: [
       'Competitor: Robo Genius (Senior), silver medal',
-      'Coach: participants in other challenges',
+      'Coached other participants',
     ],
     detail: {
       heading: 'Robotics Cambodia 2023',
