@@ -159,6 +159,7 @@ export interface DetailImage {
   width: number;
   height: number;
   label?: string;
+  position?: string; // CSS object-position, for images shown cropped in a grid
 }
 
 export interface ActivityDetail {
@@ -264,7 +265,6 @@ export const activities: Activity[] = [
     title: 'Bronze Medal (3rd place)',
     event: 'National Youth Creative Competition, STEM',
     year: '2022',
-    file: '/certs/pdf/bronze-stem-2022.pdf',
     detail: {
       heading: 'National Youth Creative Competition 2022',
       meta: 'Nov 2022 \u00b7 Theme: STEM and the environment',
@@ -273,20 +273,59 @@ export const activities: Activity[] = [
         'Represented Battambang against teams from provinces across Cambodia. The theme was "STEM and the environment".',
         'Our project was a prototype smart recycling bin that aimed to sort waste into plastic, cans and other trash. I built the software and electronics: an ESP8266 with servos, a metal detector and an IR sensor that sent data to a Firebase dashboard (HTML and CSS). The 3D model of the bin is by my teammate, San Vireakboth. I also built the AIR-B Android app in [MIT App Inventor](https://appinventor.mit.edu/), a drag-and-drop tool, so no hand-written code.',
       ],
-      images: [
+      groups: [
         {
-          src: '/certs/bronze-stem.webp',
-          alt: 'Certificate from the Minister of Education, Youth and Sport awarding Ky Rasy the bronze medal at the 2022 national youth creative competition',
-          width: 1200,
-          height: 871,
           label: 'Certificate',
+          images: [
+            {
+              src: '/certs/bronze-stem.webp',
+              alt: 'Certificate from the Minister of Education, Youth and Sport awarding Ky Rasy the bronze medal at the 2022 national youth creative competition',
+              width: 1200,
+              height: 871,
+            },
+          ],
         },
         {
-          src: '/certs/bronze-app.webp',
-          alt: 'Design of the AIR-B Android app: welcome, login and sign-up screens, then a home screen with Scan QR Code, Buy Recycled Trash, Point System and Setting',
-          width: 1495,
-          height: 837,
           label: 'App design',
+          images: [
+            {
+              src: '/certs/bronze-app.webp',
+              alt: 'Design of the AIR-B Android app: welcome, login and sign-up screens, then a home screen with Scan QR Code, Buy Recycled Trash, Point System and Setting',
+              width: 1495,
+              height: 837,
+            },
+          ],
+        },
+        {
+          // 3D model by a teammate (credited in the text above), shown as a 2x2 grid
+          label: 'Prototype',
+          images: [
+            {
+              src: '/certs/bin-overview.webp',
+              alt: 'SketchUp 3D model of the smart recycling bin: the whole bin with a person standing next to it for scale (3D model by San Vireakboth)',
+              width: 960,
+              height: 445,
+              position: '55% 50%',
+            },
+            {
+              src: '/certs/bin-tray.webp',
+              alt: 'Inside the bin model: a bottle on the sorting tray beside the two screw conveyors, and a can on a conveyor (3D model by San Vireakboth)',
+              width: 960,
+              height: 445,
+            },
+            {
+              src: '/certs/bin-conveyor.webp',
+              alt: 'Inside the bin model: a can and a bottle riding the two screw conveyors past the red sensor (3D model by San Vireakboth)',
+              width: 960,
+              height: 445,
+            },
+            {
+              src: '/certs/bin-output.webp',
+              alt: 'The bin model\'s output slot with a sorted can and a bag of trash inside (3D model by San Vireakboth)',
+              width: 960,
+              height: 445,
+            },
+          ],
         },
       ],
     },

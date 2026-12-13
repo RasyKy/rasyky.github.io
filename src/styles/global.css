@@ -422,6 +422,10 @@ body:has(.modal:popover-open), body:has(.demo[open]) { overflow: hidden; }
 .panel-grid.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .panel-grid.gallery figure:first-of-type { grid-column: 1 / -1; }
 .panel-grid.gallery img { width: 100%; max-height: none; }
+/* four images in a 2x2 grid; each is shown at 3:2 and cropped to fit, the full frame opens when it is clicked */
+.panel-grid.quad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.panel-grid.quad figure { display: block; }
+.panel-grid.quad img { width: 100%; max-height: none; aspect-ratio: 3 / 2; object-fit: cover; }
 
 .loc { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .loc svg { flex: none; width: 18px; height: 18px; }

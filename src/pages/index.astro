@@ -176,11 +176,11 @@ const panelsOf = (d: any): { label?: string; images: any[] }[] => d.groups ?? (d
                           )}
                           {panelsOf(a.detail).map((pn) => (
                             <section class="panel">
-                              <div class={pn.images.length === 3 ? 'panel-grid gallery' : 'panel-grid'}>
+                              <div class={pn.images.length === 4 ? 'panel-grid quad' : pn.images.length === 3 ? 'panel-grid gallery' : 'panel-grid'}>
                                 {pn.images.map((im) => (
                                   <figure>
                                     <a class="zoom" href={im.src} target="_blank" rel="noopener noreferrer">
-                                      <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" />
+                                      <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" style={im.position ? `object-position:${im.position}` : undefined} />
                                     </a>
                                   </figure>
                                 ))}
