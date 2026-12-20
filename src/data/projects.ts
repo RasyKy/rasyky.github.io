@@ -49,6 +49,25 @@ export const links = {
 
 export const projects: Project[] = [
   {
+    slug: 'songsai',
+    title: 'SongSai',
+    status: 'In progress',
+    description: 'Practise spotting Cambodian scams in simulated Telegram and Messenger chats.',
+    tags: ['Next.js', 'TypeScript', 'LLM API'],
+    about: [
+      { heading: 'What it is', text: 'A rehearsal tool for spotting scams. You chat with a simulated scammer, then get a debrief on what happened and what to do differently. There are three scenarios (a fake job offer, a fake bank fraud call and a fake family-emergency hospital message), in English and Khmer, and it works as a phone-friendly web app.' },
+      { heading: 'How it works', text: 'The scammer\'s lines are written by an LLM, with a scripted fallback for every step so the chat never breaks. Each reply you send is classified (giving away information, asking to verify, stalling or complying) and the conversation moves on accordingly. At the end, the debrief shows the moment that mattered most and what the scammer would have tried next.' },
+      { heading: 'Features', text: 'An always-visible banner that says it is a simulation, no real institutions, links or personal data, card and one-time-code numbers masked before anything is sent to the AI, and chat messages deleted 24 hours after a session ends.' },
+    ],
+    links: [], // the repo is private for now; add a Website link when it is hosted
+    image: {
+      src: '/projects/songsai-large.webp',
+      alt: 'SongSai home page: the headline "Spotting a scam is easy. Saying no under pressure isn\'t.", a Test yourself button, and a phone showing a chat from an unknown contact with the scam tactics Familiarity and Urgency marked.',
+      width: 1600,
+      height: 815,
+    },
+  },
+  {
     slug: 'student-opportunity-finder',
     title: 'Student Opportunity Finder',
     description: 'Pulls student opportunities from Telegram; AI reads flyers, filters, tags and translates them to Khmer.',
@@ -79,25 +98,6 @@ export const projects: Project[] = [
     videos: [
       { label: 'demo', src: '/videos/khbnb.mp4', poster: '/projects/khbnb-poster.webp' },
     ],
-  },
-  {
-    slug: 'songsai',
-    title: 'SongSai',
-    status: 'In progress',
-    description: 'Practise spotting Cambodian scams in simulated Telegram and Messenger chats.',
-    tags: ['Next.js', 'TypeScript', 'LLM API'],
-    about: [
-      { heading: 'What it is', text: 'A rehearsal tool for spotting scams. You chat with a simulated scammer, then get a debrief on what happened and what to do differently. There are three scenarios (a fake job offer, a fake bank fraud call and a fake family-emergency hospital message), in English and Khmer, and it works as a phone-friendly web app.' },
-      { heading: 'How it works', text: 'The scammer\'s lines are written by an LLM, with a scripted fallback for every step so the chat never breaks. Each reply you send is classified (giving away information, asking to verify, stalling or complying) and the conversation moves on accordingly. At the end, the debrief shows the moment that mattered most and what the scammer would have tried next.' },
-      { heading: 'Features', text: 'An always-visible banner that says it is a simulation, no real institutions, links or personal data, card and one-time-code numbers masked before anything is sent to the AI, and chat messages deleted 24 hours after a session ends.' },
-    ],
-    links: [], // the repo is private for now; add a Website link when it is hosted
-    image: {
-      src: '/projects/songsai-large.webp',
-      alt: 'SongSai home page: the headline "Spotting a scam is easy. Saying no under pressure isn\'t.", a Test yourself button, and a phone showing a chat from an unknown contact with the scam tactics Familiarity and Urgency marked.',
-      width: 1600,
-      height: 815,
-    },
   },
   {
     slug: 'verify',
@@ -443,6 +443,17 @@ export const activities: Activity[] = [
           ],
         },
         {
+          label: 'Medal',
+          images: [
+            {
+              src: '/certs/medal-bronze.webp',
+              alt: 'The bronze medal from the 2022 national youth creative competition, with a white ribbon printed with the STEM Education Organization for Cambodia logo',
+              width: 1000,
+              height: 1000,
+            },
+          ],
+        },
+        {
           label: 'App design',
           images: [
             {
@@ -514,6 +525,17 @@ export const activities: Activity[] = [
           ],
         },
         {
+          label: 'Medal',
+          images: [
+            {
+              src: '/certs/medal-gold.webp',
+              alt: 'The Global Natural History Day gold medal, engraved with a globe and the letters NHD, on a yellow ribbon',
+              width: 1000,
+              height: 1000,
+            },
+          ],
+        },
+        {
           label: 'Cambodia Round',
           images: [
             {
@@ -542,13 +564,28 @@ export const activities: Activity[] = [
         'Took part in the Asia Math and Engineering Challenge in Singapore. Competed in the engineering challenge using Arduino, my first hands-on electronics experience.',
         'Won Best Performance at the culture show held alongside the program, and received the Youth Ambassadors Best Performance medal.',
       ],
-      images: [
+      groups: [
         {
-          src: '/certs/amec.webp',
-          alt: 'Framed Asia Math Engineering Challenge participation certificate for Rasy Ky, with the Youth Ambassadors Best Performance medal',
-          width: 800,
-          height: 1041,
           label: 'Certificate',
+          images: [
+            {
+              src: '/certs/amec.webp',
+              alt: 'Framed Asia Math Engineering Challenge participation certificate for Rasy Ky, with the Youth Ambassadors Best Performance medal',
+              width: 800,
+              height: 1041,
+            },
+          ],
+        },
+        {
+          label: 'Medal',
+          images: [
+            {
+              src: '/certs/medal-best-performance.webp',
+              alt: 'The Youth Ambassadors Best Performance medal on a yellow ribbon',
+              width: 1000,
+              height: 1000,
+            },
+          ],
         },
       ],
     },
