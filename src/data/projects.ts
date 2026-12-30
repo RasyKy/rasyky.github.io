@@ -36,7 +36,7 @@ export interface Project {
   links: { label: 'Source' | 'Website'; href: string }[];
   videos?: Video[];
   image?: LargeImage;
-  status?: string; // a small badge next to the title, e.g. 'In progress'
+  status?: string; // a small badge next to the title, e.g. 'In progress'. A project with a Website link shows 'Live' instead
   about?: { heading: string; text: string }[]; // the write-up under the picture in the enlarged view
   moreImages?: LargeImage[]; // extra pictures shown as tabs next to `image` in the enlarged view
 }
@@ -51,7 +51,6 @@ export const projects: Project[] = [
   {
     slug: 'songsai',
     title: 'SongSai',
-    status: 'In progress',
     description: 'Practise spotting online scams with fake chats and a file quiz, in English and Khmer.',
     tags: ['Next.js', 'TypeScript', 'Tailwind CSS'],
     about: [

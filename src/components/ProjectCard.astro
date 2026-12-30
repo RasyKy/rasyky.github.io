@@ -15,6 +15,7 @@ const win = (w: { from: number; to: number }) => {
   return { v: '0;0;1;1;0;0', k: [0, w.from, w.from + e, w.to - e, w.to, D].map((t) => r(t / D)).join(';') };
 };
 const site = project.links.find((l) => l.label === 'Website');
+const status = site ? 'Live' : project.status; // anything with a site to visit is Live
 const withCap = larges.some((i) => i.flow);
 ---
 <article class="card">
@@ -30,7 +31,7 @@ const withCap = larges.some((i) => i.flow);
   ) : (
     <img src={`/projects/${project.slug}.webp`} alt="" width="800" height="500" loading="lazy" decoding="async" />
   )}
-  <h3>{project.title}{project.status && <span class="proj-status">{project.status}</span>}</h3>
+  <h3>{project.title}{status && <span class:list={['proj-status', { live: site }]}>{status}</span>}</h3>
   <p class="desc">{project.description}</p>
   <ul class="tags">
     {project.tags.map((t) => <li>{t}</li>)}

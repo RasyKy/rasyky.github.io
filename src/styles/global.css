@@ -230,6 +230,9 @@ article.card > img, article.card > .thumb > img { outline: 1px solid var(--borde
 .card h3 { margin: 20px 0 0; font-size: var(--fs-title); line-height: 1.3; color: var(--fg); font-family: var(--serif); font-weight: 700; }
 .card .proj-status { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--muted); vertical-align: 2px; white-space: nowrap; }
 .card .proj-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: none; } /* the same green dot as the certificates' status */
+/* Live stands out a little more than a neutral status: green text on a soft green tint */
+.card .proj-status.live { color: #4ade80; border-color: rgb(74 222 128 / 0.35); background: rgb(74 222 128 / 0.1); }
+:root[data-theme='light'] .card .proj-status.live { color: #166534; border-color: rgb(22 101 52 / 0.3); background: rgb(22 163 74 / 0.1); }
 .card .desc { margin-top: 8px; color: var(--muted); }
 article.card .desc { color: var(--body); } /* a project's one-line description is content, not a side note */
 .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 20px 0 0; }
