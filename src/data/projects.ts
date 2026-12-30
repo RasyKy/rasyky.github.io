@@ -59,7 +59,7 @@ export const projects: Project[] = [
       { heading: 'How it works', text: 'The scammer\'s lines are written by an LLM, with a scripted fallback for every step so the chat never breaks. Each reply you send is classified (giving away information, asking to verify, stalling or complying) and the conversation moves on accordingly. At the end, the debrief shows the moment that mattered most and what the scammer would have tried next.' },
       { heading: 'Features', text: 'An always-visible banner that says it is a simulation, no real institutions, links or personal data, card and one-time-code numbers masked before anything is sent to the AI, and chat messages deleted 24 hours after a session ends.' },
     ],
-    links: [], // the repo is private for now; add a Website link when it is hosted
+    links: [{ label: 'Website', href: 'https://songsai.vercel.app/' }], // the repo is private, so there is no Source link yet
     image: {
       src: '/projects/songsai-large.webp',
       alt: 'SongSai home page: the headline "Spotting a scam is easy. Saying no under pressure isn\'t.", a Test yourself button, and a phone showing a chat from an unknown contact with the scam tactics Familiarity and Urgency marked.',
