@@ -347,6 +347,13 @@ export interface Activity {
 
 export const activities: Activity[] = [
   {
+    title: 'Completed',
+    event: '1st Edition of the ASEAN Cyber Security School (CSASEAN)',
+    year: '2026',
+    points: ['Successfully completed the program in December.'],
+    file: '/certs/pdf/csasean-2026.pdf',
+  },
+  {
     icon: 'satellite',
     title: 'Cambodian Representative',
     event: 'Space Science School, by GISTDA and the U.S. Mission to Thailand', year: '2023',
