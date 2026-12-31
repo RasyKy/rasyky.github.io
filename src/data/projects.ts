@@ -325,12 +325,13 @@ export interface ActivityDetail {
 }
 
 // Icons from Lucide (https://lucide.dev, ISC licence). Inner SVG markup, drawn on a 24x24 grid.
-export type ActivityIcon = 'satellite' | 'bot' | 'recycle' | 'leaf' | 'circuit-board';
+export type ActivityIcon = 'satellite' | 'bot' | 'recycle' | 'leaf' | 'circuit-board' | 'shield-check';
 export const activityIcons: Record<ActivityIcon, string> = {
   satellite: '<path d="m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5"/> <path d="M16.5 7.5 19 5"/> <path d="m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5"/> <path d="M9 21a6 6 0 0 0-6-6"/> <path d="M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z"/>',
   bot: '<path d="M12 8V4H8"/> <rect width="16" height="12" x="4" y="8" rx="2"/> <path d="M2 14h2"/> <path d="M20 14h2"/> <path d="M15 13v2"/> <path d="M9 13v2"/>',
   recycle: '<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5"/> <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12"/> <path d="m14 16-3 3 3 3"/> <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/> <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843"/> <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>',
   leaf: '<path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/>',
+  'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   'circuit-board': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M11 9h4a2 2 0 0 0 2-2V3"/><circle cx="9" cy="9" r="2"/><path d="M7 21v-4a2 2 0 0 1 2-2h4"/><circle cx="15" cy="15" r="2"/>',
 };
 
@@ -347,11 +348,30 @@ export interface Activity {
 
 export const activities: Activity[] = [
   {
-    title: 'Completed',
-    event: '1st Edition of the ASEAN Cyber Security School (CSASEAN)',
+    icon: 'shield-check',
+    title: 'ASEAN Cyber Security School',
+    event: 'Organised by The Hague Centre for Strategic Studies and BINUS University',
     year: '2026',
-    points: ['Successfully completed the program in December.'],
-    file: '/certs/pdf/csasean-2026.pdf',
+    location: 'Online',
+    points: ['Completed the five-week program'],
+    detail: {
+      heading: 'ASEAN Cyber Security School 2026',
+      meta: 'Nov\u2013Dec 2026 \u00b7 Organised by The Hague Centre for Strategic Studies (HCSS) and BINUS University',
+      location: 'Online',
+      body: [
+        'Completed the ASEAN Cyber Security School (CSASEAN), a five-week online cybersecurity program for students in ASEAN and the Netherlands. 2026 was its first year.',
+        'The program combined expert lectures, a cyber resilience game and group challenges. Lecture topics included secure coding, malware analysis, digital forensics, cyber law and post-quantum cryptography.',
+      ],
+      images: [
+        {
+          src: '/certs/csasean.webp',
+          alt: 'Certificate of Participation awarded to Rasy Ky for successful completion of the 1st Edition of the ASEAN Cyber Security School (CSASEAN), December 2026',
+          width: 1600,
+          height: 1132,
+          label: 'Certificate',
+        },
+      ],
+    },
   },
   {
     icon: 'satellite',
